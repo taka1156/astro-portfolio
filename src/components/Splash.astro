@@ -40,21 +40,17 @@
     }
   };
 
-  // MonoKit の部品が読み込まれるのを待つ（読み込めないときは 3 秒で諦めて中身を出す）
-  const componentsReady = () =>
+  // mk-splash が使えるようになるのを待つ（読み込めないときは 3 秒で諦めて中身を出す）
+  const splashReady = () =>
     Promise.race([
-      customElements.whenDefined('mk-heading').then(() => true),
+      customElements.whenDefined('mk-splash').then(() => true),
       new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000))
     ]);
 
   const start = async () => {
     if (!('splash' in root.dataset)) return;
     const template = document.querySelector<HTMLTemplateElement>('#splash-template');
-    if (
-      !(await componentsReady()) ||
-      !customElements.get('mk-splash') ||
-      !template
-    ) {
+    if (!template || !(await splashReady())) {
       finish(false);
       return;
     }
@@ -68,9 +64,10 @@
       localStorage.setItem(STARTED_AT_KEY, String(splashStart));
     } catch {}
 
-    const splash = template.content.firstElementChild?.cloneNode(true) as
-      | (HTMLElement & { close: () => void })
-      | undefined;
+    // importNode で今の document の要素として作り、mk-splash として動くようにする
+    const splash = document
+      .importNode(template.content, true)
+      .querySelector('mk-splash') as (HTMLElement & { close: () => void }) | null;
     if (!splash) {
       finish(false);
       return;

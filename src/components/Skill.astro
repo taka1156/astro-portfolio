@@ -1,8 +1,8 @@
 ---
-import { getTags, maxSkillCount, toSkills } from '../utils/portfolio';
+import { getTags, toSkills } from '../utils/portfolio';
 
+// 制作物のタグを、cms に置いたロゴと名前のカードで並べる（制作物が多い順）
 const skills = toSkills(await getTags());
-const max = maxSkillCount(skills);
 ---
 
 <section id="skill" class="section">
@@ -12,9 +12,15 @@ const max = maxSkillCount(skills);
   {skills.length > 0 ? (
     <div class="skills">
       {skills.map((skill) => (
-        <mk-meter value={skill.count} max={max} unit="件" tone="accent">
-          {skill.name}
-        </mk-meter>
+        <mk-card>
+          <img
+            slot="image"
+            class="logo"
+            src={skill.image}
+            alt={`${skill.name}のロゴ`}
+          />
+          <h3 slot="title">{skill.name}</h3>
+        </mk-card>
       ))}
     </div>
   ) : (
@@ -27,12 +33,14 @@ const max = maxSkillCount(skills);
 <style>
   .skills {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
     gap: var(--space-5);
   }
 
-  /* mk-meter は既定で幅 360px までなので、グリッドの列いっぱいに広げる */
-  .skills mk-meter::part(meter) {
-    width: 100%;
+  /* mk-card の画像枠は切り抜きなので、ロゴは全体が見えるように収める */
+  .logo {
+    object-fit: contain;
+    padding: var(--space-5);
+    box-sizing: border-box;
   }
 </style>

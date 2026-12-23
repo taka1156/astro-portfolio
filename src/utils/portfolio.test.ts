@@ -6,7 +6,6 @@ import type { ArticleClassified, ArticleElement } from '../types/portfolio';
 import {
   getArticles,
   getTags,
-  maxSkillCount,
   toArticles,
   toClassifications,
   toSkills
@@ -81,16 +80,6 @@ describe('toSkills', () => {
 
   it('returns an empty array for no tags', () => {
     expect(toSkills([])).toEqual([]);
-  });
-});
-
-describe('maxSkillCount', () => {
-  it('returns the largest count', () => {
-    expect(maxSkillCount(toSkills([tag('Go', 2), tag('Vue', 5)]))).toBe(5);
-  });
-
-  it('returns 0 for no skills', () => {
-    expect(maxSkillCount([])).toBe(0);
   });
 });
 

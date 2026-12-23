@@ -29,9 +29,6 @@ export const toSkills = (tags: ArticleClassified[]): Skill[] =>
     .filter((skill) => skill.count > 0)
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ja'));
 
-export const maxSkillCount = (skills: Skill[]): number =>
-  skills.reduce((max, skill) => Math.max(max, skill.count), 0);
-
 export const getArticles = async (dir = CONTENTS_DIR): Promise<ArticleElement[]> =>
   toArticles(await readJson(join(dir, 'all.json')));
 

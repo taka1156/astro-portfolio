@@ -1,0 +1,78 @@
+---
+import { EXAMS, GITHUB_CONTRIBUTION_IMG, PROFILE, SNS_ICONS } from '../constants';
+---
+
+<section id="profile" class="section">
+  <mk-heading variant="bar">
+    <h2>Profile</h2>
+  </mk-heading>
+  <div class="panels">
+    <mk-panel>
+      <span slot="header">自己紹介</span>
+      <div class="intro">
+        <mk-avatar size="lg">
+          <img src={PROFILE.img} alt="プロフィール画像" />
+        </mk-avatar>
+        <mk-text>{PROFILE.introduce}</mk-text>
+      </div>
+    </mk-panel>
+    <mk-panel>
+      <span slot="header">GitHubの活動</span>
+      <img
+        class="contribution"
+        src={GITHUB_CONTRIBUTION_IMG.src}
+        alt={GITHUB_CONTRIBUTION_IMG.alt}
+        loading="lazy"
+      />
+    </mk-panel>
+    <mk-panel>
+      <span slot="header">取得した資格</span>
+      <div class="tags">
+        {EXAMS.map((exam) => (
+          <mk-tag>{exam}</mk-tag>
+        ))}
+      </div>
+    </mk-panel>
+    <mk-panel>
+      <span slot="header">SNSやGitHub等</span>
+      <mk-nav>
+        {SNS_ICONS.map((sns) => (
+          <a href={sns.link} target="_blank" rel="noopener noreferrer">
+            <img class="sns-icon" src={sns.img} alt="" width="20" height="20" />
+            {sns.name}
+          </a>
+        ))}
+      </mk-nav>
+    </mk-panel>
+  </div>
+</section>
+
+<style>
+  .panels {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .contribution {
+    display: block;
+    width: 100%;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .sns-icon {
+    vertical-align: middle;
+    object-fit: contain;
+  }
+</style>

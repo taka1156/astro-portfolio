@@ -1,0 +1,69 @@
+---
+import { getArticles } from '../utils/portfolio';
+import { renderMarkdown } from '../utils/markdown';
+
+const works = await getArticles();
+---
+
+<section id="portfolio" class="section">
+  <mk-heading variant="bar">
+    <h2>Portfolio</h2>
+  </mk-heading>
+  {works.length > 0 ? (
+    <div class="works">
+      {works.map(({ summary, content }) => (
+        <>
+          <mk-card>
+            <img
+              slot="image"
+              src={summary.thumbnail}
+              alt={`${summary.title}の画像`}
+            />
+            <h3 slot="title">{summary.title}</h3>
+            <div slot="meta" class="tags">
+              {summary.tags.map((tag) => (
+                <mk-tag>{tag.name}</mk-tag>
+              ))}
+            </div>
+            {summary.description}
+            <mk-button slot="actions" size="sm" data-dialog={`work-${summary.slug}`}>
+              詳細
+            </mk-button>
+          </mk-card>
+          <mk-dialog id={`work-${summary.slug}`} size="lg" close-label="閉じる">
+            <span slot="header">{summary.title}</span>
+            <mk-prose set:html={renderMarkdown(content)} />
+          </mk-dialog>
+        </>
+      ))}
+    </div>
+  ) : (
+    <mk-empty>
+      <span slot="title">制作物はまだありません</span>
+    </mk-empty>
+  )}
+</section>
+
+<script>
+  // 「詳細」で制作物のダイアログを開く
+  document.querySelectorAll<HTMLElement>('[data-dialog]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const dialog = document.getElementById(button.dataset.dialog ?? '');
+      (dialog as (HTMLElement & { show?: () => void }) | null)?.show?.();
+    });
+  });
+</script>
+
+<style>
+  .works {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-5);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+</style>

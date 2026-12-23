@@ -1,0 +1,22 @@
+---
+import { COPYRIGHT_URL } from '../constants';
+---
+
+<footer class="footer">
+  <mk-text tone="muted">
+    &copy; 2019 taka1156<br />使用素材、プライバシーポリシー等は
+    <mk-link
+      href={COPYRIGHT_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+    >コチラ</mk-link>
+  </mk-text>
+</footer>
+
+<style>
+  .footer {
+    padding: var(--space-6);
+    text-align: center;
+    border-top: 1px solid var(--line);
+  }
+</style>

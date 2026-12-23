@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Profile from '../components/Profile.astro';
+import Skill from '../components/Skill.astro';
+import Portfolio from '../components/Portfolio.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout>
+  <Header />
+  <main class="main">
+    <section id="top" class="top">
+      <mk-heading variant="under">
+        <h1>Welcome to Taka's Portfolio</h1>
+      </mk-heading>
+    </section>
+    <Profile />
+    <Skill />
+    <Portfolio />
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  .main {
+    width: min(100%, 1080px);
+    margin: 0 auto;
+    padding: 0 var(--space-6);
+    box-sizing: border-box;
+  }
+
+  .top {
+    display: grid;
+    place-items: center;
+    min-height: 80vh;
+    text-align: center;
+  }
+
+  .main :global(.section) {
+    padding: var(--space-6) 0;
+    scroll-margin-top: 64px;
+  }
+</style>

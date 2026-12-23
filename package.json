@@ -1,0 +1,24 @@
+{
+  "name": "astro-portfolio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node --env-file-if-exists=.env scripts/sync-r2-assets.mjs",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "vp check",
+    "test": "vp test",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "astro": "7.5.3",
+    "marked": "18.4.4"
+  },
+  "devDependencies": {
+    "@aws-sdk/client-s3": "3.1196.0",
+    "vite-plus": "1.11.1",
+    "wrangler": "4.177.0"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

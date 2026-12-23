@@ -1,0 +1,73 @@
+// MonoKit の配布物（components.js・tokens.css）
+const MONO_KIT_URL = 'https://mono-kit.taka1156.site/cp';
+
+const SITE_TITLE = "Taka's Portfolio";
+
+const SITE_DESCRIPTION = 'taka1156のポートフォリオサイト';
+
+const NAV_LINKS = [
+  { name: 'Top', href: '#top' },
+  { name: 'Profile', href: '#profile' },
+  { name: 'Skill', href: '#skill' },
+  { name: 'Portfolio', href: '#portfolio' }
+] as const;
+
+const COPYRIGHT_URL = 'https://policy.taka1156.site/';
+
+const SNS_ICONS = [
+  {
+    name: 'GitHub',
+    img: '/img/icon/services/github-logo.png',
+    link: 'https://github.com/taka1156'
+  },
+  {
+    name: 'Qiita',
+    img: '/img/icon/services/qiita-logo.png',
+    link: 'https://qiita.com/taka_1156'
+  },
+  {
+    name: 'X',
+    img: '/img/icon/services/x-logo.png',
+    link: 'https://x.com/taka_1156'
+  },
+  {
+    name: 'Zenn',
+    img: '/img/icon/services/zenn-logo.png',
+    link: 'https://zenn.dev/taka_1156'
+  },
+  {
+    name: 'Blog',
+    img: '/img/icon/utils/prof.png',
+    link: 'https://blog.taka1156.site'
+  }
+] as const;
+
+const PROFILE = {
+  img: '/img/icon/utils/prof2.png',
+  introduce:
+    'Webエンジニア経験は6年目になります。最近は、GoやReact系技術を中心に活動しています。'
+} as const;
+
+const GITHUB_CONTRIBUTION_IMG = {
+  src: 'https://ghchart.rshah.org/taka1156',
+  alt: "taka1156's Github chart"
+} as const;
+
+const EXAMS = [
+  'ITパスポート',
+  '情報セキュリティマネジメント',
+  '基本情報技術者',
+  '応用情報技術者'
+] as const;
+
+export {
+  MONO_KIT_URL,
+  SITE_TITLE,
+  SITE_DESCRIPTION,
+  NAV_LINKS,
+  COPYRIGHT_URL,
+  SNS_ICONS,
+  PROFILE,
+  GITHUB_CONTRIBUTION_IMG,
+  EXAMS
+};

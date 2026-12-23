@@ -1,0 +1,9 @@
+minimumReleaseAgeExclude:
+  - marked@18.4.4
+  - '@aws-sdk/client-s3@3.1196.0'
+  - wrangler@4.177.0
+
+# pnpm は依存のビルドスクリプトを既定で実行しないため、必要なものだけ許可する
+allowBuilds:
+  esbuild: true
+  workerd: true

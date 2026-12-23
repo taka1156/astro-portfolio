@@ -1,0 +1,33 @@
+---
+import { getTags, maxSkillCount, toSkills } from '../utils/portfolio';
+
+const skills = toSkills(await getTags());
+const max = maxSkillCount(skills);
+---
+
+<section id="skill" class="section">
+  <mk-heading variant="bar">
+    <h2>Skill</h2>
+  </mk-heading>
+  {skills.length > 0 ? (
+    <div class="skills">
+      {skills.map((skill) => (
+        <mk-meter value={skill.count} max={max} unit="件" tone="accent">
+          {skill.name}
+        </mk-meter>
+      ))}
+    </div>
+  ) : (
+    <mk-empty>
+      <span slot="title">スキルはまだありません</span>
+    </mk-empty>
+  )}
+</section>
+
+<style>
+  .skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-5);
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+import { NAV_LINKS, SITE_TITLE } from '../constants';
+---
+
+<header class="header">
+  <a class="logo" href="#top">
+    {SITE_TITLE}
+  </a>
+  <mk-menu-button
+    class="menu"
+    label="メニュー"
+    aria-controls="site-nav"
+  ></mk-menu-button>
+  <mk-nav id="site-nav" class="nav">
+    {NAV_LINKS.map((link) => (
+      <a href={link.href}>{link.name}</a>
+    ))}
+  </mk-nav>
+</header>
+
+<script>
+  // スマホではメニューボタンでナビを開閉する
+  const menu = document.querySelector('.menu');
+  const nav = document.querySelector('#site-nav');
+
+  const setOpen = (open: boolean) => {
+    menu?.toggleAttribute('expanded', open);
+    nav?.toggleAttribute('data-open', open);
+  };
+
+  menu?.addEventListener('click', () => setOpen(!nav?.hasAttribute('data-open')));
+  nav?.addEventListener('click', (event) => {
+    if (event.target instanceof HTMLAnchorElement) setOpen(false);
+  });
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .logo {
+    color: var(--fg);
+    font-family: var(--mono);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .menu {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .menu {
+      display: inline-flex;
+    }
+
+    .nav {
+      display: none;
+      width: 100%;
+    }
+
+    .nav[data-open] {
+      display: block;
+    }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import { MONO_KIT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../constants';
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={SITE_DESCRIPTION} />
+    <title>{SITE_TITLE}</title>
+    <link rel="icon" href="/favicon.png" />
+    <link rel="stylesheet" href={`${MONO_KIT_URL}/tokens.css`} />
+    <script is:inline type="module" src={`${MONO_KIT_URL}/components.js`}></script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  /* アクセントは webspaces と同じ青（ライト / ダーク） */
+  :root {
+    --ac-l: #3a6fd8;
+    --ac-d: #8fb3f5;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+</style>

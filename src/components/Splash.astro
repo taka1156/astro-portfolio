@@ -85,51 +85,6 @@
     setTimeout(() => splash.close(), remaining);
   };
 
-  // ?debug=true のときだけ、出なかった理由を実機で見られるよう画面の下に状態を出す
-  const showDebug = () => {
-    let on = false;
-    try {
-      on = sessionStorage.getItem('splashDebug') === '1';
-      sessionStorage.removeItem('splashDebug');
-    } catch {}
-    if (!on) return;
-    const t0 = performance.now();
-    const info: Record<string, string> = {
-      reducedMotion: String(matchMedia('(prefers-reduced-motion: reduce)').matches),
-      splashFlag: String('splash' in root.dataset),
-      mkHeading: 'not defined',
-      mkSplash: 'not defined'
-    };
-    for (const name of ['mk-heading', 'mk-splash'] as const) {
-      void customElements.whenDefined(name).then(() => {
-        info[name === 'mk-heading' ? 'mkHeading' : 'mkSplash'] =
-          `${Math.round(performance.now() - t0)}ms`;
-      });
-    }
-    setTimeout(() => {
-      const img = [
-        ...document.querySelectorAll<HTMLImageElement>('mk-splash img')
-      ].find((el) => el.getBoundingClientRect().width > 0);
-      const rect = img?.getBoundingClientRect();
-      info.splashImage = rect
-        ? `${Math.round(rect.width)}x${Math.round(rect.height)}`
-        : document.querySelector('mk-splash')
-          ? 'no size'
-          : 'no splash';
-    }, 1000);
-    setTimeout(() => {
-      info.ua = navigator.userAgent;
-      const out = document.createElement('pre');
-      out.className = 'splash-debug';
-      out.textContent = Object.entries(info)
-        .map(([k, v]) => `${k}: ${v}`)
-        .join('\n');
-      out.addEventListener('click', () => out.remove());
-      document.body.append(out);
-    }, 6000);
-  };
-
-  showDebug();
   void start();
 </script>
 
@@ -141,21 +96,6 @@
 
   html[data-splash] body > :not(mk-splash, template, script) {
     visibility: hidden;
-  }
-
-  .splash-debug {
-    position: fixed;
-    z-index: 1001;
-    inset: auto var(--space-3) var(--space-3);
-    margin: 0;
-    padding: var(--space-3);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--fg);
-    font: var(--text-xs) / 1.5 var(--mono);
-    white-space: pre-wrap;
-    word-break: break-all;
   }
 
   html[data-theme='dark'] .splash-light,

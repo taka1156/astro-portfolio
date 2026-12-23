@@ -47,7 +47,6 @@ const [tokensCss, componentsJs, ogpCardJs] = await Promise.all([
           if (['true', '1'].includes(url.searchParams.get('debug') ?? '')) {
             localStorage.removeItem('animation');
             localStorage.removeItem('animationStartedAt');
-            sessionStorage.setItem('splashDebug', '1');
             url.searchParams.delete('debug');
             history.replaceState(null, '', url);
           }

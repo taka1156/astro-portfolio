@@ -16,6 +16,7 @@ const works = await getArticles();
           <mk-card>
             <img
               slot="image"
+              class="thumb"
               src={summary.thumbnail}
               alt={`${summary.title}の画像`}
             />
@@ -59,6 +60,14 @@ const works = await getArticles();
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: var(--space-5);
+  }
+
+  /* mk-card の画像枠は切り抜きなので、画像全体が 16:9 の枠に収まるようにする */
+  .thumb {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
   }
 
   .tags {

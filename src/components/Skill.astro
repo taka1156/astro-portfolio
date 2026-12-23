@@ -30,4 +30,9 @@ const max = maxSkillCount(skills);
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
     gap: var(--space-5);
   }
+
+  /* mk-meter は既定で幅 360px までなので、グリッドの列いっぱいに広げる */
+  .skills mk-meter::part(meter) {
+    width: 100%;
+  }
 </style>

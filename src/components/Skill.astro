@@ -40,7 +40,8 @@ const skills = toSkills(await getTags());
   /* mk-card の画像枠は切り抜きなので、ロゴは全体が見えるように収める */
   .logo {
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
     object-fit: contain;
     padding: var(--space-5);
     box-sizing: border-box;

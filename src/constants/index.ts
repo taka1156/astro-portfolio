@@ -14,10 +14,17 @@ const NAV_LINKS = [
 
 const COPYRIGHT_URL = 'https://policy.taka1156.site/';
 
-const SNS_ICONS = [
+// monochrome: 黒一色のロゴ。文字色で描いてダーク / ライトの両方で見えるようにする
+const SNS_ICONS: {
+  name: string;
+  img: string;
+  monochrome?: boolean;
+  link: string;
+}[] = [
   {
     name: 'GitHub',
     img: '/img/icon/services/github-logo.png',
+    monochrome: true,
     link: 'https://github.com/taka1156'
   },
   {
@@ -28,6 +35,7 @@ const SNS_ICONS = [
   {
     name: 'X',
     img: '/img/icon/services/x-logo.png',
+    monochrome: true,
     link: 'https://x.com/taka_1156'
   },
   {
@@ -40,7 +48,7 @@ const SNS_ICONS = [
     img: '/img/icon/utils/prof.png',
     link: 'https://blog.taka1156.site'
   }
-] as const;
+];
 
 const PROFILE = {
   img: '/img/icon/utils/prof2.png',

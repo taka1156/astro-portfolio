@@ -1,0 +1,104 @@
+---
+// 初めて来た人にだけロゴのアニメーションを出す（webspaces の SplashAnimation と同じ動き）。
+// 出すかどうかは Layout の head のスクリプトが <html data-splash> で決める
+---
+
+<template id="splash-template">
+  <mk-splash class="splash">
+    <picture class="splash-light">
+      <source
+        media="(max-width: 800px)"
+        srcset="/img/splash/logo-animation.sp.svg"
+      />
+      <img src="/img/splash/logo-animation.svg" alt="Logo Animation" />
+    </picture>
+    <picture class="splash-dark">
+      <source
+        media="(max-width: 800px)"
+        srcset="/img/splash/logo-animation.sp.dark.svg"
+      />
+      <img src="/img/splash/logo-animation.dark.svg" alt="Logo Animation" />
+    </picture>
+  </mk-splash>
+</template>
+
+<script>
+  import { splashTiming } from '../utils/splash';
+
+  const SEEN_KEY = 'animation';
+  const STARTED_AT_KEY = 'animationStartedAt';
+  const root = document.documentElement;
+
+  const finish = (seen: boolean) => {
+    delete root.dataset.splash;
+    if (!seen) return;
+    try {
+      localStorage.setItem(SEEN_KEY, 'false');
+      localStorage.removeItem(STARTED_AT_KEY);
+    } catch {
+      // 保存できなくても表示は終える
+    }
+  };
+
+  // MonoKit の部品が読み込まれるのを待つ（読み込めないときは 3 秒で諦めて中身を出す）
+  const componentsReady = () =>
+    Promise.race([
+      customElements.whenDefined('mk-heading').then(() => true),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000))
+    ]);
+
+  const start = async () => {
+    if (!('splash' in root.dataset)) return;
+    const template = document.querySelector<HTMLTemplateElement>('#splash-template');
+    if (
+      !(await componentsReady()) ||
+      !customElements.get('mk-splash') ||
+      !template
+    ) {
+      finish(false);
+      return;
+    }
+
+    let startedAt = Number.NaN;
+    try {
+      startedAt = Number(localStorage.getItem(STARTED_AT_KEY));
+    } catch {}
+    const { start: splashStart, remaining } = splashTiming(startedAt, Date.now());
+    try {
+      localStorage.setItem(STARTED_AT_KEY, String(splashStart));
+    } catch {}
+
+    const splash = template.content.firstElementChild?.cloneNode(true) as
+      | (HTMLElement & { close: () => void })
+      | undefined;
+    if (!splash) {
+      finish(false);
+      return;
+    }
+    splash.addEventListener('mk-close', () => {
+      splash.remove();
+      finish(true);
+    });
+    document.body.append(splash);
+    splash.toggleAttribute('open', true);
+    setTimeout(() => splash.close(), remaining);
+  };
+
+  void start();
+</script>
+
+<style is:global>
+  /* スプラッシュの間は中身を隠し、スクロールも止める */
+  html[data-splash] {
+    overflow: hidden;
+  }
+
+  html[data-splash] body > :not(mk-splash, template, script) {
+    visibility: hidden;
+  }
+
+  html[data-theme='dark'] .splash-light,
+  html:not([data-theme='dark']) .splash-dark {
+    display: none;
+  }
+</style>

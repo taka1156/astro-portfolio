@@ -10,6 +10,38 @@ import { MONO_KIT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../constants';
     <meta name="description" content={SITE_DESCRIPTION} />
     <title>{SITE_TITLE}</title>
     <link rel="icon" href="/favicon.png" />
+    <script is:inline>
+      // 描画前にテーマを決める（保存した値 → OS の設定の順）。ちらつかないように head で同期的に実行する
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    <script is:inline>
+      // スプラッシュを出すかを描画前に決める（初回だけ。?debug=true で出し直す。動きを減らす設定なら出さない）
+      (() => {
+        try {
+          const url = new URL(location.href);
+          if (['true', '1'].includes(url.searchParams.get('debug') ?? '')) {
+            localStorage.removeItem('animation');
+            localStorage.removeItem('animationStartedAt');
+            url.searchParams.delete('debug');
+            history.replaceState(null, '', url);
+          }
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          if (localStorage.getItem('animation') === 'false') return;
+          document.documentElement.dataset.splash = '';
+        } catch {}
+      })();
+    </script>
     <link rel="stylesheet" href={`${MONO_KIT_URL}/tokens.css`} />
     <script is:inline type="module" src={`${MONO_KIT_URL}/components.js`}></script>
   </head>
@@ -30,15 +62,5 @@ import { MONO_KIT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../constants';
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font);
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
   }
 </style>

@@ -5,6 +5,7 @@ import Profile from '../components/Profile.astro';
 import Skill from '../components/Skill.astro';
 import Portfolio from '../components/Portfolio.astro';
 import Footer from '../components/Footer.astro';
+import Splash from '../components/Splash.astro';
 ---
 
 <Layout>
@@ -20,6 +21,7 @@ import Footer from '../components/Footer.astro';
     <Portfolio />
   </main>
   <Footer />
+  <Splash />
 </Layout>
 
 <style>
@@ -39,6 +41,16 @@ import Footer from '../components/Footer.astro';
 
   .main :global(.section) {
     padding: var(--space-6) 0;
-    scroll-margin-top: 64px;
+    scroll-margin-top: var(--header-height);
+  }
+
+  /* 見出しと中身の間をあける */
+  .main :global(.section > mk-heading) {
+    display: block;
+    margin-bottom: var(--space-6);
+  }
+
+  .main :global(.section + .section) {
+    margin-top: var(--space-6);
   }
 </style>

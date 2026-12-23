@@ -38,7 +38,15 @@ import { EXAMS, GITHUB_CONTRIBUTION_IMG, PROFILE, SNS_ICONS } from '../constants
       <mk-nav>
         {SNS_ICONS.map((sns) => (
           <a href={sns.link} target="_blank" rel="noopener noreferrer">
-            <img class="sns-icon" src={sns.img} alt="" width="20" height="20" />
+            {sns.monochrome ? (
+              <span
+                class="sns-icon sns-icon-mono"
+                style={`--icon: url("${sns.img}")`}
+                aria-hidden="true"
+              />
+            ) : (
+              <img class="sns-icon" src={sns.img} alt="" width="24" height="24" />
+            )}
             {sns.name}
           </a>
         ))}
@@ -80,7 +88,15 @@ import { EXAMS, GITHUB_CONTRIBUTION_IMG, PROFILE, SNS_ICONS } from '../constants
   }
 
   .sns-icon {
-    vertical-align: middle;
+    width: var(--space-6);
+    height: var(--space-6);
     object-fit: contain;
+  }
+
+  /* 単色のロゴは画像を型にして文字色で塗る（webspaces の BaseIcon と同じ方法） */
+  .sns-icon-mono {
+    display: inline-block;
+    background-color: currentColor;
+    mask: var(--icon) center / contain no-repeat;
   }
 </style>

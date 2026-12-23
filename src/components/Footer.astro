@@ -14,7 +14,10 @@ import { COPYRIGHT_URL } from '../constants';
 </footer>
 
 <style>
+  /* mk-text は幅 60ch までなので、フレックスで中央に置く */
   .footer {
+    display: flex;
+    justify-content: center;
     padding: var(--space-6);
     text-align: center;
     border-top: 1px solid var(--line);

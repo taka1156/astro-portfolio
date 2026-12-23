@@ -40,10 +40,14 @@
     }
   };
 
-  // mk-splash が使えるようになるのを待つ（読み込めないときは 3 秒で諦めて中身を出す）
+  // MonoKit の部品が読み込まれるのを待ち、mk-splash があるかを見る。
+  // 1 つのファイルで全部が登録されるので、mk-heading があって mk-splash がなければ古い配布物
+  // （読み込めないときは 3 秒で諦めて中身を出す）
   const splashReady = () =>
     Promise.race([
-      customElements.whenDefined('mk-splash').then(() => true),
+      customElements
+        .whenDefined('mk-heading')
+        .then(() => customElements.get('mk-splash') !== undefined),
       new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000))
     ]);
 

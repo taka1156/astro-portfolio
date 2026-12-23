@@ -5,6 +5,15 @@ import {
   SITE_DESCRIPTION,
   SITE_TITLE
 } from '../constants';
+import { fetchVersion, withVersion } from '../utils/assetVersion';
+
+// 外部の配布物はビルド時の中身のハッシュを付けて読み込む（古いキャッシュが残らないように）
+const assetUrl = async (url: string) => withVersion(url, await fetchVersion(url));
+const [tokensCss, componentsJs, ogpCardJs] = await Promise.all([
+  assetUrl(`${MONO_KIT_URL}/tokens.css`),
+  assetUrl(`${MONO_KIT_URL}/components.js`),
+  assetUrl(`${OGP_CARD_URL}/lib/ogp-card.es.js`)
+]);
 ---
 
 <!doctype html>
@@ -47,13 +56,9 @@ import {
         } catch {}
       })();
     </script>
-    <link rel="stylesheet" href={`${MONO_KIT_URL}/tokens.css`} />
-    <script is:inline type="module" src={`${MONO_KIT_URL}/components.js`}></script>
-    <script
-      is:inline
-      type="module"
-      src={`${OGP_CARD_URL}/lib/ogp-card.es.js`}
-    ></script>
+    <link rel="stylesheet" href={tokensCss} />
+    <script is:inline type="module" src={componentsJs}></script>
+    <script is:inline type="module" src={ogpCardJs}></script>
   </head>
   <body>
     <slot />

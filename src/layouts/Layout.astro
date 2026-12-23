@@ -1,5 +1,10 @@
 ---
-import { MONO_KIT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../constants';
+import {
+  MONO_KIT_URL,
+  OGP_CARD_URL,
+  SITE_DESCRIPTION,
+  SITE_TITLE
+} from '../constants';
 ---
 
 <!doctype html>
@@ -44,6 +49,11 @@ import { MONO_KIT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../constants';
     </script>
     <link rel="stylesheet" href={`${MONO_KIT_URL}/tokens.css`} />
     <script is:inline type="module" src={`${MONO_KIT_URL}/components.js`}></script>
+    <script
+      is:inline
+      type="module"
+      src={`${OGP_CARD_URL}/lib/ogp-card.es.js`}
+    ></script>
   </head>
   <body>
     <slot />
@@ -55,6 +65,21 @@ import { MONO_KIT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../constants';
   :root {
     --ac-l: #3a6fd8;
     --ac-d: #8fb3f5;
+  }
+
+  /* ogp-card の色を MonoKit のトークンに合わせ、ダーク / ライトに追従させる */
+  ogp-card {
+    --ogp-bg: var(--surface);
+    --ogp-border: var(--line);
+    --ogp-border-hover: var(--accent);
+    --ogp-text: var(--fg);
+    --ogp-muted: var(--fg-2);
+    --ogp-image-bg: var(--chip);
+    --ogp-error: var(--ng);
+  }
+
+  .ogp-embed {
+    margin-block: var(--space-3);
   }
 
   body {

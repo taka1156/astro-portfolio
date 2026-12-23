@@ -16,6 +16,12 @@ describe('renderMarkdown', () => {
     expect(renderMarkdown('| a |\n| - |\n| 1 |')).toContain('<table>');
   });
 
+  it('renders a URL-only paragraph as an ogp-card', () => {
+    expect(renderMarkdown('https://github.com/taka1156')).toContain(
+      '<ogp-card backend-url="https://ogp.taka1156.site/api/ogp" url="https://github.com/taka1156">'
+    );
+  });
+
   it('returns an empty string for empty input', () => {
     expect(renderMarkdown('')).toBe('');
   });

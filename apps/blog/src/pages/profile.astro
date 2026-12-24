@@ -37,12 +37,7 @@ import {
       <span slot="header">SNSやGitHub等</span>
       <div class="sns">
         {SNS_ICONS.map((sns) => (
-          <mk-link
-            href={sns.link}
-            label={sns.name}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <mk-link href={sns.link} target="_blank" rel="noopener noreferrer">
             {sns.monochrome ? (
               <span
                 slot="icon"
@@ -51,8 +46,16 @@ import {
                 aria-hidden="true"
               />
             ) : (
-              <img slot="icon" class="sns-icon" src={sns.img} alt="" />
+              <img
+                slot="icon"
+                class="sns-icon"
+                src={sns.img}
+                alt=""
+                width="32"
+                height="32"
+              />
             )}
+            {sns.name}
           </mk-link>
         ))}
       </div>
@@ -95,17 +98,24 @@ import {
     width: 100%;
   }
 
+  /* 外部サービスへのリンクなので mk-link（ロゴ＋名前）で並べる。mk-nav のような枠を持たないので、パネルの中で枠が二重にならない */
   .sns {
     display: flex;
     flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  .sns mk-link::part(link) {
+    display: inline-flex;
+    align-items: center;
     gap: var(--space-3);
   }
 
-  /* mk-link の slot="icon" に入れるロゴは 24px 四方にそろえる */
+  /* ロゴは 32px にそろえる */
   .sns-icon {
     display: block;
-    width: 24px;
-    height: 24px;
+    width: 32px;
+    height: 32px;
     object-fit: contain;
   }
 

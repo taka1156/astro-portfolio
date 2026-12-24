@@ -39,24 +39,25 @@ const s3 = new S3Client({
   region: 'auto',
   forcePathStyle: true,
   credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY
+    accessKeyId: process.env.R2_ACCESS_KEY_ID ?? '',
+    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? ''
   }
 });
 
 // key: R2上のオブジェクトキー(例: "blog/contents/all.json")
 // destPath: 保存先のローカル絶対パス
-async function download(key, destPath) {
+async function download(key: string, destPath: string): Promise<void> {
   const res = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: key }));
+  if (!res.Body) throw new Error('empty body');
   const buf = Buffer.from(await res.Body.transformToByteArray());
   await mkdir(dirname(destPath), { recursive: true });
   await writeFile(destPath, buf);
   console.log('  ✓', destPath.replace(ROOT, ''));
 }
 
-async function listAllKeys(prefix) {
-  const keys = [];
-  let continuationToken;
+async function listAllKeys(prefix: string): Promise<string[]> {
+  const keys: string[] = [];
+  let continuationToken: string | undefined;
 
   do {
     const res = await s3.send(
@@ -67,7 +68,7 @@ async function listAllKeys(prefix) {
       })
     );
     for (const obj of res.Contents ?? []) {
-      keys.push(obj.Key);
+      if (obj.Key) keys.push(obj.Key);
     }
     continuationToken = res.IsTruncated ? res.NextContinuationToken : undefined;
   } while (continuationToken);
@@ -75,7 +76,7 @@ async function listAllKeys(prefix) {
   return keys;
 }
 
-async function syncContents(namespace) {
+async function syncContents(namespace: string): Promise<void> {
   console.log(`\n[${namespace}/contents]`);
   for (const file of ['all.json', 'category.json', 'tag.json']) {
     const key = `${namespace}/contents/${file}`;
@@ -85,15 +86,18 @@ async function syncContents(namespace) {
   }
 }
 
-async function syncImages(namespace) {
+async function syncImages(namespace: string): Promise<void> {
   const prefix = `${namespace}/images/`;
   console.log(`\n[${namespace}/images] listing ${prefix} ...`);
 
-  let keys;
+  let keys: string[];
   try {
     keys = await listAllKeys(prefix);
   } catch (e) {
-    console.warn(`  ! skip ${namespace} images (list failed):`, e.message);
+    console.warn(
+      `  ! skip ${namespace} images (list failed):`,
+      e instanceof Error ? e.message : e
+    );
     return;
   }
 
@@ -112,13 +116,13 @@ async function syncImages(namespace) {
   }
 }
 
-async function syncNamespace(namespace) {
+async function syncNamespace(namespace: string): Promise<void> {
   console.log(`\n=== Syncing ${namespace} ===`);
   await syncContents(namespace);
   await syncImages(namespace);
 }
 
-async function main() {
+async function main(): Promise<void> {
   for (const namespace of NAMESPACES) {
     await syncNamespace(namespace);
   }

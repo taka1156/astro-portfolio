@@ -23,6 +23,7 @@ const label = kind === 'category' ? 'カテゴリー' : 'タグ';
 <Layout
   title={`${label}「${item.name}」の記事`}
   current={kind === 'category' ? '/categories/' : '/tags/'}
+  ogImage={{ segments: [kind, item.name] }}
 >
   <div class="page-h">
     <mk-heading variant="under">

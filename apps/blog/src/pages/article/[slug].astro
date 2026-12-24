@@ -28,6 +28,7 @@ const updated = formatDate(summary.updated_at);
   description={summary.description || undefined}
   type="article"
   current="/"
+  ogImage={{ segments: ['article', summary.slug], large: true }}
 >
   <div class:list={['art', { 'has-toc': toc.length > 0 }]}>
     <article>

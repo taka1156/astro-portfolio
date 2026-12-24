@@ -15,7 +15,9 @@
     "astro": "7.5.3"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "cms-sync": "workspace:*",
+    "satori": "0.67.1",
     "shared": "workspace:*",
     "vite-plus": "1.11.1",
     "wrangler": "4.177.0"

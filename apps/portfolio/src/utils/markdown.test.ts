@@ -10,6 +10,12 @@ describe('renderMarkdown', () => {
     ).toBe('<h2>概要</h2>\n<p><a href="https://example.com/">GitHub</a></p>\n');
   });
 
+  it('renders a heading written with a full-width space after ##', async () => {
+    expect(await renderMarkdown('##\u3000関連リンク', noOgp)).toBe(
+      '<h2>関連リンク</h2>\n'
+    );
+  });
+
   it('turns single line breaks into <br>', async () => {
     expect(await renderMarkdown('a\nb', noOgp)).toBe('<p>a<br>b</p>\n');
   });

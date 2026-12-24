@@ -1,4 +1,5 @@
 import { Marked } from 'marked';
+import { markedFullWidthHeading } from 'shared/utils/markedFullWidthHeading';
 import { markedLinkCard } from 'shared/utils/markedLinkCard';
 import { createOgpFetcher, type FetchOgp } from 'shared/utils/ogp';
 
@@ -12,5 +13,6 @@ export const renderMarkdown = (
   fetchOgp: FetchOgp = defaultFetchOgp
 ): Promise<string> =>
   new Marked({ gfm: true, breaks: true, async: true })
+    .use(markedFullWidthHeading())
     .use(markedLinkCard(fetchOgp))
     .parse(md, { async: true });

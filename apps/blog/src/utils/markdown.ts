@@ -1,6 +1,7 @@
 import { Marked, type Tokens } from 'marked';
 import markedAlert from 'marked-alert';
 import { markedDetails } from './markedDetails';
+import { markedFullWidthHeading } from 'shared/utils/markedFullWidthHeading';
 import { markedLinkCard } from 'shared/utils/markedLinkCard';
 import type { FetchOgp } from 'shared/utils/ogp';
 import { highlight as defaultHighlight } from './shiki';
@@ -49,6 +50,7 @@ export const renderArticle = async (
   const toc: TocItem[] = [];
 
   const marked = new Marked({ gfm: true, breaks: true, async: true })
+    .use(markedFullWidthHeading())
     .use(markedAlert())
     .use(markedDetails())
     .use(markedLinkCard(fetchOgp))

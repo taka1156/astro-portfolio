@@ -1,0 +1,21 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ClassificationPage from '../../components/ClassificationPage.astro';
+import { filterArticles, getArticles, getClassifications } from '../../utils/blog';
+
+export const getStaticPaths = (async () => {
+  const articles = (await getArticles()).map(({ summary }) => summary);
+  const categories = await getClassifications('category');
+  return categories.map((category) => ({
+    params: { name: category.name },
+    props: {
+      item: { name: category.name, image: category.image },
+      articles: filterArticles(articles, 'category', category.name)
+    }
+  }));
+}) satisfies GetStaticPaths;
+
+const { item, articles } = Astro.props;
+---
+
+<ClassificationPage kind="category" item={item} articles={articles} />

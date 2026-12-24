@@ -1,0 +1,21 @@
+---
+// タグの画像（色つきのロゴ）。明るい下地に載せる
+interface Props {
+  image: string;
+  class?: string;
+  // mk-tag の slot="icon" に入れるとき
+  inTag?: boolean;
+}
+
+const { image, class: className, inTag = false } = Astro.props;
+---
+
+<img
+  slot={inTag ? 'icon' : undefined}
+  class:list={['ti', className]}
+  src={image}
+  alt=""
+  width="16"
+  height="16"
+  loading="lazy"
+/>

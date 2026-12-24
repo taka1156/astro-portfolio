@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ArticleFeed from '../components/ArticleFeed.astro';
+import { getArticles } from '../utils/blog';
+
+const articles = (await getArticles()).map(({ summary }) => summary);
+---
+
+<Layout current="/">
+  <div class="page-h">
+    <mk-heading variant="under">
+      <h1>Top</h1>
+    </mk-heading>
+  </div>
+  <ArticleFeed articles={articles} />
+</Layout>

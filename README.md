@@ -5,7 +5,9 @@ taka1156 のサイトをまとめたモノレポ（pnpm workspaces）。
 | パス                | 内容                                                                                                  |
 | ------------------- | ----------------------------------------------------------------------------------------------------- |
 | `apps/portfolio`    | ペライチのポートフォリオサイト。Astro で静的に書き出し、Cloudflare Workers（Static Assets）で配信する |
+| `apps/blog`         | ブログ。Astro で静的に書き出し、ポートフォリオとは別の Worker・ドメインで配信する                     |
 | `packages/cms-sync` | R2 の cms バケットから、実行したディレクトリの `public/{namespace}/` にデータと画像を同期する CLI     |
+| `packages/shared`   | 2 つのサイトで共用するアイコン画像、スプラッシュ（ロゴのアニメーション）、小さな関数                  |
 
 ## コマンド（リポジトリ直下）
 
@@ -27,3 +29,18 @@ taka1156 のサイトをまとめたモノレポ（pnpm workspaces）。
 | `pnpm run deploy` | `dist/` を Workers にデプロイする（`pnpm deploy` は pnpm 自体のコマンドになるので `run` を付ける）                        |
 
 同期していなくてもビルドでき、そのときは制作物とスキルが空で表示される。
+
+## ブログ（`apps/blog`）
+
+`apps/blog` で実行するか、直下から `pnpm --filter blog <コマンド>` で実行する。コマンドはポートフォリオと同じ。
+
+| コマンド          | 内容                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| `pnpm sync`       | R2 の cms バケットから `public/blog/` に記事の JSON とタグ・カテゴリーの画像を同期する |
+| `pnpm dev`        | 開発サーバー                                                                           |
+| `pnpm build`      | `dist/` に書き出す                                                                     |
+| `pnpm run deploy` | `dist/` を Workers（`webspaces-blog`）にデプロイする                                   |
+
+- 記事は taka1156/brite が書き出した `blog/contents/all.json`・`category.json`・`tag.json` を読む。同期していなくてもビルドでき、そのときは記事が空で表示される
+- 本文の Markdown は marked（GFM）に marked-alert・`:::details`・URL だけの段落のリンクカード（mk-link-card）を足して HTML にし、Shiki（MonoKit の `--code-*` 変数のテーマ）でコードに色を付けて、mk-prose に入れる
+- リンクカードの題名・説明・画像はビルド時に ogp-card の `/api/ogp` から取る。取れないときは URL だけのカードになる

@@ -1,0 +1,44 @@
+---
+import type { ArticleSummary } from '../types/blog';
+import { formatDate, toDateAttr } from '../utils/date';
+import { articlePath } from '../utils/paths';
+import CategoryIcon from './CategoryIcon.astro';
+import ClassificationTag from './ClassificationTag.astro';
+
+interface Props {
+  articles: ArticleSummary[];
+}
+
+const { articles } = Astro.props;
+---
+
+<mk-feed>
+  {articles.map((article) => (
+    <mk-feed-item href={articlePath(article.slug)}>
+      {article.title}
+      <span slot="source">
+        <CategoryIcon image={article.category.image} />
+        {article.category.name}
+      </span>
+      <span slot="date">
+        <time datetime={toDateAttr(article.created_at)}>
+          {formatDate(article.created_at)}
+        </time>
+        {formatDate(article.updated_at) && (
+          <>
+            ・ 更新{' '}
+            <time datetime={toDateAttr(article.updated_at)}>
+              {formatDate(article.updated_at)}
+            </time>
+          </>
+        )}
+      </span>
+      {article.tags.map((tag) => (
+        <ClassificationTag kind="tag" item={tag} inFeed />
+      ))}
+    </mk-feed-item>
+  ))}
+  <mk-empty slot="empty">
+    <span slot="title">記事がありません</span>
+  </mk-empty>
+</mk-feed>

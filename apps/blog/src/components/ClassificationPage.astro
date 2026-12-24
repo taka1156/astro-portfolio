@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ArticleFeed from './ArticleFeed.astro';
+import CategoryIcon from './CategoryIcon.astro';
+import TagIcon from './TagIcon.astro';
+import type {
+  ArticleSummary,
+  Classification,
+  ClassificationKind
+} from '../types/blog';
+
+// カテゴリー別・タグ別の記事一覧のページ
+interface Props {
+  kind: ClassificationKind;
+  item: Classification;
+  articles: ArticleSummary[];
+}
+
+const { kind, item, articles } = Astro.props;
+const label = kind === 'category' ? 'カテゴリー' : 'タグ';
+---
+
+<Layout
+  title={`${label}「${item.name}」の記事`}
+  current={kind === 'category' ? '/categories/' : '/tags/'}
+>
+  <div class="page-h">
+    <mk-heading variant="under">
+      <h1 class="list-h">
+        {kind === 'category' ? (
+          <CategoryIcon image={item.image} class="list-icon" />
+        ) : (
+          <TagIcon image={item.image} class="list-icon" />
+        )}
+        {item.name}
+      </h1>
+    </mk-heading>
+  </div>
+  <mk-text tone="muted" class="lead">{label}「{item.name}」の記事</mk-text>
+  <ArticleFeed articles={articles} />
+</Layout>
+
+<style>
+  .list-h {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .list-h :global(.list-icon) {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+
+  .list-h :global(.ti.list-icon) {
+    padding: 4px;
+    border-radius: 10px;
+  }
+
+  .lead {
+    display: block;
+    margin: 0 0 var(--space-5);
+  }
+</style>

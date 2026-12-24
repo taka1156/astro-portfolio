@@ -1,0 +1,98 @@
+---
+import { ROUTES, SITE_TITLE } from '../constants';
+
+interface Props {
+  // 今のページとして示すナビの href
+  current?: string;
+}
+
+const { current } = Astro.props;
+---
+
+<mk-app-bar class="app-bar" sticky collapse="720">
+  <a slot="brand" class="brand" href="/">
+    {SITE_TITLE}
+  </a>
+  <mk-nav variant="plain">
+    {ROUTES.map((route) => (
+      <a
+        href={route.href}
+        aria-current={route.href === current ? 'page' : undefined}
+      >
+        {route.name}
+      </a>
+    ))}
+  </mk-nav>
+  <mk-theme-toggle
+    slot="actions"
+    class="theme"
+    label="表示モードを切り替える"
+  ></mk-theme-toggle>
+  <mk-menu-button
+    slot="menu"
+    class="menu"
+    label="メニュー"
+    aria-controls="drawer"
+  ></mk-menu-button>
+</mk-app-bar>
+<mk-dialog id="drawer" class="drawer" placement="end" size="sm" close-label="閉じる">
+  <span slot="header">メニュー</span>
+  <mk-nav direction="vertical" variant="plain">
+    {ROUTES.map((route) => (
+      <a
+        href={route.href}
+        aria-current={route.href === current ? 'page' : undefined}
+      >
+        {route.name}
+      </a>
+    ))}
+  </mk-nav>
+</mk-dialog>
+
+<script>
+  import { toTheme } from 'shared/utils/theme';
+
+  // テーマの切り替え。<html data-theme> を書き換え、選んだ値を保存する
+  const root = document.documentElement;
+  const toggle = document.querySelector('.app-bar .theme');
+  toggle?.setAttribute('theme', toTheme(root.dataset.theme));
+  // mk-theme-toggle は押されると自分の theme を切り替え、新しい値を detail で渡す
+  toggle?.addEventListener('mk-change', (event) => {
+    const theme = toTheme((event as CustomEvent<{ theme?: string }>).detail?.theme);
+    root.dataset.theme = theme;
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // 保存できなくても切り替えは効かせる
+    }
+  });
+
+  // 狭い画面ではメニューのボタンで右からドロワーを開く（ボタンが右端にあるので）
+  type Dialog = HTMLElement & { show: () => void; close: () => void };
+  type MenuButton = HTMLElement & { expanded: boolean };
+  const menu = document.querySelector<MenuButton>('.app-bar .menu');
+  const drawer = document.querySelector<Dialog>('#drawer');
+  menu?.addEventListener('click', () => {
+    drawer?.show();
+    if (menu) menu.expanded = true;
+  });
+  drawer?.addEventListener('mk-close', () => {
+    if (menu) menu.expanded = false;
+  });
+  drawer?.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) drawer.close();
+  });
+</script>
+
+<style>
+  .brand {
+    color: var(--fg);
+    font: 700 1.05rem var(--mono);
+    text-decoration: none;
+  }
+
+  /* 中身の左右の余白をページの本文の幅に合わせる */
+  .app-bar::part(bar) {
+    padding-inline: max(16px, calc((100% - 1040px) / 2));
+  }
+</style>

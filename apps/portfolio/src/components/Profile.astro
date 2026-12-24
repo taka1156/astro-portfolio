@@ -45,7 +45,7 @@ import { EXAMS, GITHUB_CONTRIBUTION_IMG, PROFILE, SNS_ICONS } from '../constants
                 aria-hidden="true"
               />
             ) : (
-              <img class="sns-icon" src={sns.img} alt="" width="24" height="24" />
+              <img class="sns-icon" src={sns.img} alt="" width="32" height="32" />
             )}
             {sns.name}
           </a>
@@ -86,9 +86,10 @@ import { EXAMS, GITHUB_CONTRIBUTION_IMG, PROFILE, SNS_ICONS } from '../constants
     gap: var(--space-3);
   }
 
+  /* ロゴはブログと同じ 32px にそろえる */
   .sns-icon {
-    width: var(--space-6);
-    height: var(--space-6);
+    width: 32px;
+    height: 32px;
     object-fit: contain;
   }
 

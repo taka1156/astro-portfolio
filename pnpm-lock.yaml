@@ -213,6 +213,10 @@ importers:
       '@aws-sdk/client-s3':
         specifier: 3.1196.0
         version: 3.1196.0
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.12
+        version: 26.6.12
 
 packages:
 

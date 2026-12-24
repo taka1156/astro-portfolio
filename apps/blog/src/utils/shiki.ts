@@ -1,4 +1,9 @@
-import { createCssVariablesTheme, createHighlighter, type Highlighter } from 'shiki';
+import {
+  createCssVariablesTheme,
+  createHighlighterCore,
+  type HighlighterCore
+} from 'shiki/core';
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 
 // 色は MonoKit の --code-* 変数で付ける（mk-prose の pre と mk-code が同じ変数を使う）
 const theme = createCssVariablesTheme({
@@ -8,50 +13,59 @@ const theme = createCssVariablesTheme({
   fontStyle: true
 });
 
-// 記事で使う言語だけを読み込む（webspaces の shiki.ts と同じ並び）
+// 使う言語だけを 1 つずつ読み込む（shiki/core。全言語の入った shiki 本体は読まない）。
+// 増やすときはここと SUPPORTED の両方に足す
 const LANGS = [
-  'markdown',
-  'css',
-  'scss',
+  import('shiki/langs/shellscript.mjs'),
+  import('shiki/langs/javascript.mjs'),
+  import('shiki/langs/typescript.mjs'),
+  import('shiki/langs/rust.mjs'),
+  import('shiki/langs/moonbit.mjs'),
+  import('shiki/langs/python.mjs'),
+  import('shiki/langs/go.mjs'),
+  import('shiki/langs/html.mjs'),
+  import('shiki/langs/css.mjs'),
+  import('shiki/langs/json.mjs'),
+  import('shiki/langs/yaml.mjs'),
+  import('shiki/langs/markdown.mjs'),
+  import('shiki/langs/dockerfile.mjs')
+];
+
+const SUPPORTED = new Set([
+  'shellscript',
   'javascript',
   'typescript',
-  'python',
-  'c',
-  'cpp',
-  'go',
   'rust',
   'moonbit',
-  'sql',
-  'shellscript',
-  'makefile',
-  'nginx',
-  'dockerfile',
-  'yaml',
+  'python',
+  'go',
+  'html',
+  'css',
   'json',
-  'xml'
-] as const;
+  'yaml',
+  'markdown',
+  'dockerfile'
+]);
 
 // 読み込んだ言語の別名（記事の ```bash などをそのまま使えるように）
 const ALIASES: Record<string, string> = {
-  js: 'javascript',
-  ts: 'typescript',
   sh: 'shellscript',
   bash: 'shellscript',
   shell: 'shellscript',
   zsh: 'shellscript',
-  yml: 'yaml',
-  jsonc: 'json',
-  md: 'markdown',
-  py: 'python',
+  js: 'javascript',
+  ts: 'typescript',
   rs: 'rust',
   mbt: 'moonbit',
-  docker: 'dockerfile',
-  html: 'xml'
+  py: 'python',
+  golang: 'go',
+  jsonc: 'json',
+  yml: 'yaml',
+  md: 'markdown',
+  docker: 'dockerfile'
 };
 
-const SUPPORTED = new Set<string>(LANGS);
-
-// ```ts:src/index.ts のようなファイル名付きも言語だけ見る。知らない言語は色なし（plaintext）
+// ```ts:src/index.ts のようなファイル名付きも言語だけ見る。読み込んでいない言語は色なし（plaintext）
 export const resolveLang = (info: string | undefined): string => {
   const name = (info ?? '')
     .trim()
@@ -61,10 +75,14 @@ export const resolveLang = (info: string | undefined): string => {
   return SUPPORTED.has(lang) ? lang : 'plaintext';
 };
 
-// ビルドの間に 1 回だけ作る
-let highlighter: Promise<Highlighter> | undefined;
-const getHighlighter = (): Promise<Highlighter> => {
-  highlighter ??= createHighlighter({ themes: [theme], langs: [...LANGS] });
+// ビルドの間に 1 回だけ作る。正規表現は WASM を使わない JavaScript のエンジンで動かす
+let highlighter: Promise<HighlighterCore> | undefined;
+const getHighlighter = (): Promise<HighlighterCore> => {
+  highlighter ??= createHighlighterCore({
+    themes: [theme],
+    langs: LANGS,
+    engine: createJavaScriptRegexEngine()
+  });
   return highlighter;
 };
 

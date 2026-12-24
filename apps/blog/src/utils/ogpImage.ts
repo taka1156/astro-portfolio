@@ -4,7 +4,7 @@ import { Resvg } from '@resvg/resvg-js';
 import satori from 'satori';
 
 // ビルド時に作る OGP 画像（dist/ogp/**.png）。旧ブログ（webspaces-vinext の scripts/ogp）と同じ見た目:
-// 記事は青のグラデーションに背景画像・題名・ロゴと「Webspaces」、一覧やタグ・カテゴリーはアイコン 1 枚
+// 記事は青のグラデーションに背景画像・題名・ロゴとサイト名（SITE_TITLE）、一覧やタグ・カテゴリーはアイコン 1 枚
 export const OGP_SIZE = {
   large: { width: 1200, height: 630 },
   icon: { width: 128, height: 128 }

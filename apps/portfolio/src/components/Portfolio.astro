@@ -2,7 +2,13 @@
 import { getArticles } from '../utils/portfolio';
 import { renderMarkdown } from '../utils/markdown';
 
-const works = await getArticles();
+// 本文は先に HTML にしておく（リンクカードの OGP をビルド時に読むため非同期）
+const works = await Promise.all(
+  (await getArticles()).map(async (work) => ({
+    ...work,
+    html: await renderMarkdown(work.content)
+  }))
+);
 ---
 
 <section id="portfolio" class="section">
@@ -11,7 +17,7 @@ const works = await getArticles();
   </mk-heading>
   {works.length > 0 ? (
     <div class="works">
-      {works.map(({ summary, content }) => (
+      {works.map(({ summary, html }) => (
         <>
           <mk-card>
             <img
@@ -33,7 +39,7 @@ const works = await getArticles();
           </mk-card>
           <mk-dialog id={`work-${summary.slug}`} size="lg" close-label="閉じる">
             <span slot="header">{summary.title}</span>
-            <mk-prose set:html={renderMarkdown(content)} />
+            <mk-prose set:html={html} />
           </mk-dialog>
         </>
       ))}

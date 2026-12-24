@@ -43,4 +43,4 @@ taka1156 のサイトをまとめたモノレポ（pnpm workspaces）。
 
 - 記事は taka1156/brite が書き出した `blog/contents/all.json`・`category.json`・`tag.json` を読む。同期していなくてもビルドでき、そのときは記事が空で表示される
 - 本文の Markdown は marked（GFM）に marked-alert・`:::details`・URL だけの段落のリンクカード（mk-link-card）を足して HTML にし、Shiki（MonoKit の `--code-*` 変数のテーマ）でコードに色を付けて、mk-prose に入れる
-- リンクカードの題名・説明・画像はビルド時に ogp-card の `/api/ogp` から取る。取れないときは URL だけのカードになる
+- リンクカードの題名・説明・画像はビルド時にリンク先のページの meta（og:_・twitter:_）から読む（`packages/shared` の `ogp.ts`、ポートフォリオの制作物の本文も同じ）。大きいカードか小さいカードかは mk-link-card の `layout="auto"` が `card-type`（twitter:card）と画像の大きさで決める。読めないときは URL だけのカードになり、理由がビルドのログに `[ogp]` で出る

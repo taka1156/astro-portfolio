@@ -47,7 +47,9 @@ describe('renderArticle', () => {
       highlight,
       fetchOgp: async () => ({ title: 'Example' })
     });
-    expect(html).toContain('<mk-link-card href="https://example.com">Example');
+    expect(html).toContain(
+      '<mk-link-card layout="auto" href="https://example.com">Example'
+    );
   });
 
   it('keeps single line breaks as <br>', async () => {

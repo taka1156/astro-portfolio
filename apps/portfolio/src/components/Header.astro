@@ -1,116 +1,17 @@
 ---
+// ヘッダーはブログと共用（packages/shared）。狭い画面ではメニューのボタンから右のドロワーを開く
+import SiteHeader from 'shared/components/SiteHeader.astro';
 import { NAV_LINKS, SITE_TITLE } from '../constants';
 ---
 
-<header class="header">
-  <a class="logo" href="#top">
-    {SITE_TITLE}
-  </a>
-  <div class="actions">
-    <mk-theme-toggle
-      class="theme"
-      label="ダークモードとライトモードを切り替える"
-    ></mk-theme-toggle>
-    <mk-menu-button
-      class="menu"
-      label="メニュー"
-      aria-controls="site-nav"
-    ></mk-menu-button>
-  </div>
-  <mk-nav id="site-nav" class="nav">
-    {NAV_LINKS.map((link) => (
-      <a href={link.href}>{link.name}</a>
-    ))}
-  </mk-nav>
-</header>
+<SiteHeader brand={SITE_TITLE} brandHref="#top" routes={NAV_LINKS} />
 
-<script>
-  import { toTheme } from 'shared/utils/theme';
-
-  // テーマの切り替え。<html data-theme> を書き換え、選んだ値を保存する
-  const root = document.documentElement;
-  const toggle = document.querySelector('.theme');
-  toggle?.setAttribute('theme', toTheme(root.dataset.theme));
-  // mk-theme-toggle は押されると自分の theme を切り替え、新しい値を detail で渡す
-  toggle?.addEventListener('mk-change', (event) => {
-    const theme = toTheme((event as CustomEvent<{ theme?: string }>).detail?.theme);
-    root.dataset.theme = theme;
-    try {
-      localStorage.setItem('theme', theme);
-    } catch {
-      // 保存できなくても切り替えは効かせる
-    }
-  });
-
-  // ページ内リンクで見出しがヘッダーに隠れないよう、ヘッダーの高さを CSS 変数で渡す
-  const header = document.querySelector<HTMLElement>('.header');
-  if (header) {
-    new ResizeObserver(() => {
-      root.style.setProperty('--header-height', `${header.offsetHeight}px`);
-    }).observe(header);
-  }
-
-  // スマホではメニューボタンでナビを開閉する
-  const menu = document.querySelector('.menu');
-  const nav = document.querySelector('#site-nav');
-
-  const setOpen = (open: boolean) => {
-    menu?.toggleAttribute('expanded', open);
-    nav?.toggleAttribute('data-open', open);
-  };
-
-  menu?.addEventListener('click', () => setOpen(!nav?.hasAttribute('data-open')));
-  nav?.addEventListener('click', (event) => {
-    if (event.target instanceof HTMLAnchorElement) setOpen(false);
-  });
-</script>
-
-<style>
-  .header {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-3) var(--space-6);
-    background: var(--surface);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .logo {
-    margin-right: auto;
-    color: var(--fg);
-    font-family: var(--mono);
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    order: 1;
-  }
-
-  .menu {
-    display: none;
-  }
-
-  @media (max-width: 640px) {
-    .menu {
-      display: inline-flex;
-    }
-
-    .nav {
-      display: none;
-      order: 2;
-      width: 100%;
-    }
-
-    .nav[data-open] {
-      display: block;
-    }
+<style is:global>
+  /* ヘッダーの中身の左右をページの本文（幅 1080px、左右に --space-6 の余白）にそろえる */
+  :root {
+    --site-header-padding: max(
+      var(--space-6),
+      calc((100% - 1080px) / 2 + var(--space-6))
+    );
   }
 </style>

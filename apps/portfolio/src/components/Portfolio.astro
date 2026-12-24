@@ -1,12 +1,21 @@
 ---
 import { getArticles } from '../utils/portfolio';
-import { renderMarkdown } from '../utils/markdown';
+import { renderArticle } from 'shared/utils/markdown';
+import { createOgpFetcher } from 'shared/utils/ogp';
 
-// 本文は先に HTML にしておく（リンクカードの OGP をビルド時に読むため非同期）
+// 本文はブログと同じ変換（shared の renderArticle）で先に HTML にしておく。
+// リンクカードの OGP はビルドの間で同じ URL を 1 回だけ読む。
+// 制作物ごとのダイアログが 1 ページに並ぶので、見出しの id は制作物の slug を頭に付けて重ならないようにする
+const fetchOgp = createOgpFetcher();
 const works = await Promise.all(
   (await getArticles()).map(async (work) => ({
     ...work,
-    html: await renderMarkdown(work.content)
+    html: (
+      await renderArticle(work.content, {
+        fetchOgp,
+        idPrefix: `${work.summary.slug}-section-`
+      })
+    ).html
   }))
 );
 ---

@@ -12,10 +12,7 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
-    "astro": "7.5.3",
-    "marked": "18.4.4",
-    "marked-alert": "2.1.2",
-    "shiki": "4.8.2"
+    "astro": "7.5.3"
   },
   "devDependencies": {
     "cms-sync": "workspace:*",

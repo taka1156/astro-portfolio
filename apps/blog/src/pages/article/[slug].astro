@@ -4,7 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import ClassificationTag from '../../components/ClassificationTag.astro';
 import { getArticles } from '../../utils/blog';
 import { formatDate, toDateAttr } from '../../utils/date';
-import { renderArticle } from '../../utils/markdown';
+import { renderArticle } from 'shared/utils/markdown';
 import { createOgpFetcher } from 'shared/utils/ogp';
 
 // リンクカードの OGP はビルドの間で同じ URL を 1 回だけ取りに行く

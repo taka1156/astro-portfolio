@@ -44,3 +44,4 @@ taka1156 のサイトをまとめたモノレポ（pnpm workspaces）。
 - 記事は taka1156/brite が書き出した `blog/contents/all.json`・`category.json`・`tag.json` を読む。同期していなくてもビルドでき、そのときは記事が空で表示される
 - 本文の Markdown は marked（GFM）に marked-alert・`:::details`・URL だけの段落のリンクカード（mk-link-card）・「##」の後が全角スペースの見出しを足して HTML にし、Shiki（MonoKit の `--code-*` 変数のテーマ）でコードに色を付けて、mk-prose に入れる。変換は `packages/shared` の `markdown.ts`（`renderArticle`）にあり、ポートフォリオの制作物の本文も同じ変換を使う
 - リンクカードの題名・説明・画像はビルド時にリンク先のページの meta（`og:*`・`twitter:*`）から読む（`packages/shared` の `ogp.ts`）。大きいカードか小さいカードかは mk-link-card の `layout="auto"` が `card-type`（twitter:card）と画像の大きさで決める。読めないときは URL だけのカードになり、理由がビルドのログに `[ogp]` で出る
+- OGP 画像はビルド時に `dist/ogp/**.png` へ書き出す（`src/pages/ogp/[...path].png.ts`、satori と resvg）。記事は旧ブログと同じ青のグラデーション・背景画像・題名・ロゴと「Webspaces」の 1200 x 630、トップ・一覧・プロフィール・タグ・カテゴリーはそのアイコンの 128 x 128。フォント（Noto Sans JP Bold）と背景画像は `src/assets/ogp/`、ロゴと一覧のアイコンは `packages/shared/img/icon/`

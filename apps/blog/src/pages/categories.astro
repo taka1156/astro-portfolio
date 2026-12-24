@@ -11,7 +11,11 @@ const categories = withCounts(
 );
 ---
 
-<Layout title="カテゴリー 一覧" current="/categories/">
+<Layout
+  title="カテゴリー 一覧"
+  current="/categories/"
+  ogImage={{ segments: ['categories'] }}
+>
   <div class="page-h">
     <mk-heading variant="under">
       <h1>Category</h1>

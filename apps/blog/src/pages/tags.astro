@@ -7,7 +7,7 @@ const articles = (await getArticles()).map(({ summary }) => summary);
 const tags = withCounts(await getClassifications('tag'), articles, 'tag');
 ---
 
-<Layout title="タグ 一覧" current="/tags/">
+<Layout title="タグ 一覧" current="/tags/" ogImage={{ segments: ['tags'] }}>
   <div class="page-h">
     <mk-heading variant="under">
       <h1>Tag</h1>

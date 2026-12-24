@@ -8,9 +8,6 @@ import profileImg from 'shared/img/icon/utils/prof2.png';
 // MonoKit の配布物（components.js・tokens.css）
 const MONO_KIT_URL = 'https://mono-kit.taka1156.site/cp';
 
-// ogp-card（関連リンクのカード）の配布物と OGP 取得 API
-const OGP_CARD_URL = 'https://ogp.taka1156.site';
-
 const SITE_TITLE = "Taka's Portfolio";
 
 const SITE_DESCRIPTION = 'taka1156のポートフォリオサイト';
@@ -80,7 +77,6 @@ const EXAMS = [
 
 export {
   MONO_KIT_URL,
-  OGP_CARD_URL,
   SITE_TITLE,
   SITE_DESCRIPTION,
   NAV_LINKS,

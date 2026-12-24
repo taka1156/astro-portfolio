@@ -1,18 +1,12 @@
 ---
-import {
-  MONO_KIT_URL,
-  OGP_CARD_URL,
-  SITE_DESCRIPTION,
-  SITE_TITLE
-} from '../constants';
+import { MONO_KIT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../constants';
 import { fetchVersion, withVersion } from 'shared/utils/assetVersion';
 
 // 外部の配布物はビルド時の中身のハッシュを付けて読み込む（古いキャッシュが残らないように）
 const assetUrl = async (url: string) => withVersion(url, await fetchVersion(url));
-const [tokensCss, componentsJs, ogpCardJs] = await Promise.all([
+const [tokensCss, componentsJs] = await Promise.all([
   assetUrl(`${MONO_KIT_URL}/tokens.css`),
-  assetUrl(`${MONO_KIT_URL}/components.js`),
-  assetUrl(`${OGP_CARD_URL}/lib/ogp-card.es.js`)
+  assetUrl(`${MONO_KIT_URL}/components.js`)
 ]);
 ---
 
@@ -58,7 +52,6 @@ const [tokensCss, componentsJs, ogpCardJs] = await Promise.all([
     </script>
     <link rel="stylesheet" href={tokensCss} />
     <script is:inline type="module" src={componentsJs}></script>
-    <script is:inline type="module" src={ogpCardJs}></script>
   </head>
   <body>
     <slot />
@@ -70,21 +63,6 @@ const [tokensCss, componentsJs, ogpCardJs] = await Promise.all([
   :root {
     --ac-l: #3a6fd8;
     --ac-d: #8fb3f5;
-  }
-
-  /* ogp-card の色を MonoKit のトークンに合わせ、ダーク / ライトに追従させる */
-  ogp-card {
-    --ogp-bg: var(--surface);
-    --ogp-border: var(--line);
-    --ogp-border-hover: var(--accent);
-    --ogp-text: var(--fg);
-    --ogp-muted: var(--fg-2);
-    --ogp-image-bg: var(--chip);
-    --ogp-error: var(--ng);
-  }
-
-  .ogp-embed {
-    margin-block: var(--space-3);
   }
 
   body {

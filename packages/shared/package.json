@@ -12,9 +12,11 @@
   },
   "devDependencies": {
     "astro": "7.5.3",
+    "marked": "18.4.4",
     "vite-plus": "1.11.1"
   },
   "peerDependencies": {
-    "astro": "7.5.3"
+    "astro": "7.5.3",
+    "marked": "18.4.4"
   }
 }

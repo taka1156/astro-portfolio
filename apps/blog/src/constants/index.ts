@@ -8,9 +8,6 @@ import profileImg from 'shared/img/icon/utils/prof2.png';
 // MonoKit の配布物（components.js・tokens.css）
 const MONO_KIT_URL = 'https://mono-kit.taka1156.site/cp';
 
-// 記事の中の URL だけの段落をリンクカードにするとき、ビルド時に OGP を取りに行く API
-const OGP_API_URL = 'https://ogp.taka1156.site/api/ogp';
-
 const SITE_TITLE = 'Webspaces';
 
 const SITE_DESCRIPTION =
@@ -76,7 +73,6 @@ const GITHUB_CONTRIBUTION_IMG = {
 
 export {
   MONO_KIT_URL,
-  OGP_API_URL,
   SITE_TITLE,
   SITE_DESCRIPTION,
   ROUTES,

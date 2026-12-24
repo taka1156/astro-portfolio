@@ -2,14 +2,13 @@
 import type { GetStaticPaths } from 'astro';
 import Layout from '../../layouts/Layout.astro';
 import ClassificationTag from '../../components/ClassificationTag.astro';
-import { OGP_API_URL } from '../../constants';
 import { getArticles } from '../../utils/blog';
 import { formatDate, toDateAttr } from '../../utils/date';
 import { renderArticle } from '../../utils/markdown';
-import { createOgpFetcher } from '../../utils/ogp';
+import { createOgpFetcher } from 'shared/utils/ogp';
 
 // リンクカードの OGP はビルドの間で同じ URL を 1 回だけ取りに行く
-const fetchOgp = createOgpFetcher(OGP_API_URL);
+const fetchOgp = createOgpFetcher();
 
 export const getStaticPaths = (async () => {
   const articles = await getArticles();

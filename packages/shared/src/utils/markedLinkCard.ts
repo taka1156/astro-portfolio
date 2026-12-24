@@ -1,7 +1,7 @@
 import type { MarkedExtension, Tokens } from 'marked';
 import type { FetchOgp, Ogp } from './ogp';
 
-// 前後が空行の URL だけの段落を mk-link-card にする（webspaces の markedOGPEmbed と同じ見つけ方）。
+// 前後が空行の URL だけの段落を mk-link-card にする（旧ブログの markedOGPEmbed と同じ見つけ方）。
 // OGP はビルド時に取りに行き、取れないときは URL だけのカードにする
 interface LinkCardToken extends Tokens.Generic {
   type: 'linkCard';
@@ -28,14 +28,21 @@ const hostOf = (url: string): string => {
   }
 };
 
+// 大小は mk-link-card の layout="auto" が card-type と画像の大きさから決める。
+// og:image:width / height があれば img に付け、画像を読み込む前から大きさが決まるようにする
 export const renderLinkCard = (url: string, ogp: Ogp | undefined): string => {
+  const size =
+    ogp?.imageWidth && ogp.imageHeight
+      ? ` width="${ogp.imageWidth}" height="${ogp.imageHeight}"`
+      : '';
   const image = ogp?.image
-    ? `<img slot="image" src="${escapeHtml(ogp.image)}" alt="" loading="lazy">`
+    ? `<img slot="image" src="${escapeHtml(ogp.image)}"${size} alt="" loading="lazy">`
     : '';
+  const cardType = ogp?.cardType ? ` card-type="${escapeHtml(ogp.cardType)}"` : '';
   const description = ogp?.description
     ? `<span slot="description">${escapeHtml(ogp.description)}</span>`
     : '';
-  return `<mk-link-card href="${escapeHtml(url)}">${image}${escapeHtml(ogp?.title ?? url)}${description}<span slot="url">${escapeHtml(hostOf(url))}</span></mk-link-card>\n`;
+  return `<mk-link-card layout="auto"${cardType} href="${escapeHtml(url)}">${image}${escapeHtml(ogp?.title ?? url)}${description}<span slot="url">${escapeHtml(hostOf(url))}</span></mk-link-card>\n`;
 };
 
 export const markedLinkCard = (fetchOgp?: FetchOgp): MarkedExtension => ({

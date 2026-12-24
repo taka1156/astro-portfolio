@@ -1,8 +1,8 @@
 import { Marked, type Tokens } from 'marked';
 import markedAlert from 'marked-alert';
 import { markedDetails } from './markedDetails';
-import { markedLinkCard } from './markedLinkCard';
-import type { FetchOgp } from './ogp';
+import { markedLinkCard } from 'shared/utils/markedLinkCard';
+import type { FetchOgp } from 'shared/utils/ogp';
 import { highlight as defaultHighlight } from './shiki';
 
 export type TocItem = {

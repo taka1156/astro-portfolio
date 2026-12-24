@@ -109,7 +109,12 @@ const [tokensCss, componentsJs] = await Promise.all([
 </html>
 
 <style is:global>
+  /* 中身が画面より短いページでも、フッターを画面の一番下に付ける
+     （body に高さがないと、フッターの下に同じ背景色の余白が残ってフッターが太く見える） */
   body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
     margin: 0;
     background: var(--bg);
     color: var(--fg);
@@ -124,6 +129,7 @@ const [tokensCss, componentsJs] = await Promise.all([
   }
 
   .wrap {
+    flex: 1 0 auto;
     width: min(100% - 32px, 1040px);
     margin-inline: auto;
   }

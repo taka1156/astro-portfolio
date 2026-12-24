@@ -1,6 +1,16 @@
 ---
 import { MONO_KIT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../constants';
 import { fetchVersion, withVersion } from 'shared/utils/assetVersion';
+import { pageTitle as toPageTitle } from 'shared/utils/pageTitle';
+
+interface Props {
+  // ページの題名。title と og:title は「題名 | webspaces portfolio」になる（なければサイト名だけ）
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+const pageTitle = toPageTitle(SITE_TITLE, title);
 
 // OGP 画像は public/ogp.png（128 x 128）。webspaces のロゴ（logo-no-title.png）をブログのトップの OGP と
 // 同じ renderIconImage で書き出した静的な画像。記事の OGP のデザインは使わない
@@ -21,13 +31,13 @@ const [tokensCss, componentsJs] = await Promise.all([
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={SITE_DESCRIPTION} />
-    <title>{SITE_TITLE}</title>
+    <meta name="description" content={description} />
+    <title>{pageTitle}</title>
     <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_TITLE} />
-    <meta property="og:title" content={SITE_TITLE} />
-    <meta property="og:description" content={SITE_DESCRIPTION} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:type" content="image/png" />

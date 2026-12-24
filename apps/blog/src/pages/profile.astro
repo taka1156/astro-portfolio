@@ -35,27 +35,22 @@ import {
     </mk-panel>
     <mk-panel>
       <span slot="header">SNSやGitHub等</span>
-      <div class="sns">
+      <mk-nav>
         {SNS_ICONS.map((sns) => (
-          <mk-link
-            href={sns.link}
-            label={sns.name}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <a href={sns.link} target="_blank" rel="noopener noreferrer">
             {sns.monochrome ? (
               <span
-                slot="icon"
                 class="sns-icon sns-icon-mono"
                 style={`--icon: url("${sns.img}")`}
                 aria-hidden="true"
               />
             ) : (
-              <img slot="icon" class="sns-icon" src={sns.img} alt="" />
+              <img class="sns-icon" src={sns.img} alt="" width="32" height="32" />
             )}
-          </mk-link>
+            {sns.name}
+          </a>
         ))}
-      </div>
+      </mk-nav>
     </mk-panel>
     <mk-link-card href={PORTFOLIO_URL}>
       制作物はポートフォリオへ
@@ -95,17 +90,11 @@ import {
     width: 100%;
   }
 
-  .sns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-
-  /* mk-link の slot="icon" に入れるロゴは 24px 四方にそろえる */
+  /* パネルは本文の幅いっぱいなので、ロゴは 32px にして名前と並べる */
   .sns-icon {
-    display: block;
-    width: 24px;
-    height: 24px;
+    display: inline-block;
+    width: 32px;
+    height: 32px;
     object-fit: contain;
   }
 

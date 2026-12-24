@@ -56,16 +56,15 @@ import { EXAMS, GITHUB_CONTRIBUTION_IMG, PROFILE, SNS_ICONS } from '../constants
 </section>
 
 <style>
+  /* パネルは横に並べず、縦に 1 列で積む */
   .panels {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
     gap: var(--space-5);
   }
 
-  /* mk-panel は既定で幅 340px までなので、グリッドの列いっぱいに広げる */
+  /* mk-panel は既定で幅 340px までなので、列の幅いっぱいに広げる */
   .panels mk-panel::part(panel) {
     width: 100%;
-    height: 100%;
     box-sizing: border-box;
   }
 

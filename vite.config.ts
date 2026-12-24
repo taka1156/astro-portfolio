@@ -1,9 +1,14 @@
 import { defineConfig } from 'vite-plus';
 
-// Vite+ の設定（lint・fmt・test）。ビルドは Astro（astro.config.mjs）が行う
+// Vite+ の lint・fmt はワークスペース全体でここの設定を使う。
+// test は各パッケージの vite.config.ts、ビルドは各アプリ（Astro）が行う
 export default defineConfig({
   lint: {
-    ignorePatterns: ['dist/**', '.astro/**', 'public/portfolio/**'],
+    ignorePatterns: [
+      '**/dist/**',
+      '**/.astro/**',
+      'apps/portfolio/public/portfolio/**'
+    ],
     options: {
       typeAware: true,
       typeCheck: true
@@ -11,9 +16,9 @@ export default defineConfig({
   },
   fmt: {
     ignorePatterns: [
-      'dist/**',
-      '.astro/**',
-      'public/portfolio/**',
+      '**/dist/**',
+      '**/.astro/**',
+      'apps/portfolio/public/portfolio/**',
       'pnpm-lock.yaml'
     ],
     printWidth: 85,
@@ -23,8 +28,5 @@ export default defineConfig({
     bracketSpacing: true,
     arrowParens: 'always',
     trailingComma: 'none'
-  },
-  test: {
-    include: ['src/**/*.test.ts']
   }
 });

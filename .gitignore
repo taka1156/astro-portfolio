@@ -7,7 +7,7 @@ dist/
 .wrangler/
 
 # R2 から同期するデータ（pnpm sync）
-public/portfolio/
+apps/portfolio/public/portfolio/
 
 # env
 .env

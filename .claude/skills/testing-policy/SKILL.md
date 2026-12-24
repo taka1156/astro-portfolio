@@ -1,7 +1,7 @@
 ---
 name: testing-policy
 description: >
-  Testing policy for astro-portfolio. Use when writing or reviewing tests,
+  Testing policy for webspaces (apps/* and packages/*). Use when writing or reviewing tests,
   deciding what to test, or adding test files.
 ---
 
@@ -9,7 +9,7 @@ description: >
 
 ## What to test
 
-- Put logic in pure functions under `src/utils/**` and unit-test every file there.
+- Put logic in pure functions under each package's `src/utils/**` (for example `apps/portfolio/src/utils/**`) and unit-test every file there.
 - Do not test `src/constants/**`, `src/types/**`, `.astro` components or config files.
 - Test only the exported API. Do not import or assert on private internals.
 - Every test must assert something (`expect`). No smoke tests without assertions.

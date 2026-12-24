@@ -8,7 +8,7 @@ import profileImg from 'shared/img/icon/utils/prof2.png';
 // MonoKit の配布物（components.js・tokens.css）
 const MONO_KIT_URL = 'https://mono-kit.taka1156.site/cp';
 
-const SITE_TITLE = "Taka's Portfolio";
+const SITE_TITLE = 'webspaces portfolio';
 
 const SITE_DESCRIPTION = 'taka1156のポートフォリオサイト';
 

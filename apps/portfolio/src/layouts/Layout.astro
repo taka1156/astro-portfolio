@@ -1,6 +1,23 @@
 ---
 import { MONO_KIT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../constants';
 import { fetchVersion, withVersion } from 'shared/utils/assetVersion';
+import { pageTitle as toPageTitle } from 'shared/utils/pageTitle';
+import logo from 'shared/img/icon/utils/logo-no-title.png';
+
+interface Props {
+  // ページの題名。title と og:title は「題名 | webspaces portfolio」になる（なければサイト名だけ）
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+const pageTitle = toPageTitle(SITE_TITLE, title);
+
+// OGP 画像は webspaces のロゴ。ブログと同じ packages/shared の logo-no-title.png を読み込んで使う
+// （ポートフォリオに画像のコピーは置かない。Astro がビルド時に dist/_astro/ に書き出す）
+const OG_IMAGE = { path: logo.src, width: logo.width, height: logo.height };
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImageUrl = new URL(OG_IMAGE.path, Astro.site).href;
 
 // 外部の配布物はビルド時の中身のハッシュを付けて読み込む（古いキャッシュが残らないように）
 const assetUrl = async (url: string) => withVersion(url, await fetchVersion(url));
@@ -15,8 +32,19 @@ const [tokensCss, componentsJs] = await Promise.all([
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={SITE_DESCRIPTION} />
-    <title>{SITE_TITLE}</title>
+    <meta name="description" content={description} />
+    <title>{pageTitle}</title>
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(OG_IMAGE.width)} />
+    <meta property="og:image:height" content={String(OG_IMAGE.height)} />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" href="/favicon.png" />
     <script is:inline>
       // 描画前にテーマを決める（保存した値 → OS の設定の順）。ちらつかないように head で同期的に実行する

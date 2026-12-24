@@ -5,7 +5,7 @@ import {
   SITE_DESCRIPTION,
   SITE_TITLE
 } from '../constants';
-import { fetchVersion, withVersion } from '../utils/assetVersion';
+import { fetchVersion, withVersion } from 'shared/utils/assetVersion';
 
 // 外部の配布物はビルド時の中身のハッシュを付けて読み込む（古いキャッシュが残らないように）
 const assetUrl = async (url: string) => withVersion(url, await fetchVersion(url));

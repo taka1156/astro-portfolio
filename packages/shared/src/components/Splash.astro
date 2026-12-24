@@ -1,0 +1,116 @@
+---
+// 初めて来た人にだけロゴのアニメーションを出す（webspaces の SplashAnimation と同じ動き）。
+// 出すかどうかは各アプリの Layout の head のスクリプトが <html data-splash> で決める
+import LogoAnimation from './LogoAnimation.astro';
+---
+
+<template id="splash-template">
+  <mk-splash class="splash">
+    <span class="splash-logo splash-wide">
+      <LogoAnimation />
+    </span>
+    <span class="splash-logo splash-tall">
+      <LogoAnimation layout="tall" />
+    </span>
+  </mk-splash>
+</template>
+
+<script>
+  import { splashTiming } from '../utils/splash';
+
+  const SEEN_KEY = 'animation';
+  const STARTED_AT_KEY = 'animationStartedAt';
+  const root = document.documentElement;
+
+  const finish = (seen: boolean) => {
+    delete root.dataset.splash;
+    if (!seen) return;
+    try {
+      localStorage.setItem(SEEN_KEY, 'false');
+      localStorage.removeItem(STARTED_AT_KEY);
+    } catch {
+      // 保存できなくても表示は終える
+    }
+  };
+
+  // MonoKit の部品が読み込まれるのを待ち、mk-splash があるかを見る。
+  // 1 つのファイルで全部が登録されるので、mk-heading があって mk-splash がなければ古い配布物
+  // （読み込めないときは 3 秒で諦めて中身を出す）
+  const splashReady = () =>
+    Promise.race([
+      customElements
+        .whenDefined('mk-heading')
+        .then(() => customElements.get('mk-splash') !== undefined),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000))
+    ]);
+
+  const start = async () => {
+    if (!('splash' in root.dataset)) return;
+    const template = document.querySelector<HTMLTemplateElement>('#splash-template');
+    if (!template || !(await splashReady())) {
+      finish(false);
+      return;
+    }
+
+    let startedAt = Number.NaN;
+    try {
+      startedAt = Number(localStorage.getItem(STARTED_AT_KEY));
+    } catch {}
+    const { start: splashStart, remaining } = splashTiming(startedAt, Date.now());
+    try {
+      localStorage.setItem(STARTED_AT_KEY, String(splashStart));
+    } catch {}
+
+    // importNode で今の document の要素として作り、mk-splash として動くようにする
+    const splash = document
+      .importNode(template.content, true)
+      .querySelector('mk-splash') as (HTMLElement & { close: () => void }) | null;
+    if (!splash) {
+      finish(false);
+      return;
+    }
+    splash.addEventListener('mk-close', () => {
+      splash.remove();
+      finish(true);
+    });
+    document.body.append(splash);
+    splash.toggleAttribute('open', true);
+    setTimeout(() => splash.close(), remaining);
+  };
+
+  void start();
+</script>
+
+<style>
+  /* 画面いっぱいに収める。800px 以下は縦長の構図にする */
+  .splash-logo {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .splash-tall {
+    display: none;
+  }
+
+  @media (max-width: 800px) {
+    .splash-wide {
+      display: none;
+    }
+
+    .splash-tall {
+      display: block;
+    }
+  }
+</style>
+
+<style is:global>
+  /* スプラッシュの間は中身を隠し、スクロールも止める */
+  html[data-splash] {
+    overflow: hidden;
+  }
+
+  html[data-splash] body > :not(mk-splash, template, script) {
+    visibility: hidden;
+  }
+</style>

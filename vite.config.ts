@@ -7,7 +7,8 @@ export default defineConfig({
     ignorePatterns: [
       '**/dist/**',
       '**/.astro/**',
-      'apps/portfolio/public/portfolio/**'
+      'apps/portfolio/public/portfolio/**',
+      'apps/blog/public/blog/**'
     ],
     options: {
       typeAware: true,
@@ -19,6 +20,7 @@ export default defineConfig({
       '**/dist/**',
       '**/.astro/**',
       'apps/portfolio/public/portfolio/**',
+      'apps/blog/public/blog/**',
       'pnpm-lock.yaml'
     ],
     printWidth: 85,

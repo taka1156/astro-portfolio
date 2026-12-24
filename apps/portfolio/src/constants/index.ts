@@ -1,3 +1,10 @@
+import githubLogo from 'shared/img/icon/services/github-logo.png';
+import qiitaLogo from 'shared/img/icon/services/qiita-logo.png';
+import xLogo from 'shared/img/icon/services/x-logo.png';
+import zennLogo from 'shared/img/icon/services/zenn-logo.png';
+import blogIcon from 'shared/img/icon/utils/prof.png';
+import profileImg from 'shared/img/icon/utils/prof2.png';
+
 // MonoKit の配布物（components.js・tokens.css）
 const MONO_KIT_URL = 'https://mono-kit.taka1156.site/cp';
 
@@ -17,7 +24,7 @@ const NAV_LINKS = [
 
 const COPYRIGHT_URL = 'https://policy.taka1156.site/';
 
-// monochrome: 黒一色のロゴ。文字色で描いてダーク / ライトの両方で見えるようにする
+// 画像は packages/shared のもの（ブログと共用）。monochrome: 黒一色のロゴ。文字色で描いてダーク / ライトの両方で見えるようにする
 const SNS_ICONS: {
   name: string;
   img: string;
@@ -26,35 +33,35 @@ const SNS_ICONS: {
 }[] = [
   {
     name: 'GitHub',
-    img: '/img/icon/services/github-logo.png',
+    img: githubLogo.src,
     monochrome: true,
     link: 'https://github.com/taka1156'
   },
   {
     name: 'Qiita',
-    img: '/img/icon/services/qiita-logo.png',
+    img: qiitaLogo.src,
     link: 'https://qiita.com/taka_1156'
   },
   {
     name: 'X',
-    img: '/img/icon/services/x-logo.png',
+    img: xLogo.src,
     monochrome: true,
     link: 'https://x.com/taka_1156'
   },
   {
     name: 'Zenn',
-    img: '/img/icon/services/zenn-logo.png',
+    img: zennLogo.src,
     link: 'https://zenn.dev/taka_1156'
   },
   {
     name: 'Blog',
-    img: '/img/icon/utils/prof.png',
+    img: blogIcon.src,
     link: 'https://blog.taka1156.site'
   }
 ];
 
 const PROFILE = {
-  img: '/img/icon/utils/prof2.png',
+  img: profileImg.src,
   introduce:
     'Webエンジニア経験は6年目になります。最近は、GoやReact系技術を中心に活動しています。'
 } as const;

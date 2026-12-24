@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "cms-sync": "workspace:*",
+    "shared": "workspace:*",
     "vite-plus": "1.11.1",
     "wrangler": "4.177.0"
   }

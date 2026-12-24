@@ -10,13 +10,16 @@
   "scripts": {
     "test": "vp test"
   },
+  "dependencies": {
+    "marked": "18.4.4",
+    "marked-alert": "2.1.2",
+    "shiki": "4.8.2"
+  },
   "devDependencies": {
     "astro": "7.5.3",
-    "marked": "18.4.4",
     "vite-plus": "1.11.1"
   },
   "peerDependencies": {
-    "astro": "7.5.3",
-    "marked": "18.4.4"
+    "astro": "7.5.3"
   }
 }

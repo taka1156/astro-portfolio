@@ -25,6 +25,15 @@ describe('renderArticle', () => {
     expect(toc).toEqual([{ id: 'section-1', text: '関連リンク', level: 2 }]);
   });
 
+  it('puts idPrefix in front of the heading ids', async () => {
+    const { html, toc } = await renderArticle('## a', {
+      highlight,
+      idPrefix: 'work-1-'
+    });
+    expect(html).toBe('<h2 id="work-1-1">a</h2>\n');
+    expect(toc[0].id).toBe('work-1-1');
+  });
+
   it('starts the numbering again for each article', async () => {
     await renderArticle('## a', { highlight });
     const { toc } = await renderArticle('## b', { highlight });

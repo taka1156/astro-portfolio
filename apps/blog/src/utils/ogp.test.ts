@@ -55,15 +55,50 @@ describe('createOgpFetcher', () => {
     ]);
   });
 
-  it('returns undefined when the API answers an error or cannot be reached', async () => {
+  it('returns undefined and says why when the API fails', async () => {
+    const warnings: string[] = [];
+    const warn = (message: string) => warnings.push(message);
     const failing = createOgpFetcher(
       'https://ogp.example/api/ogp',
-      (async () => new Response('{}', { status: 502 })) as typeof fetch
+      (async () =>
+        new Response('<html>Just a moment...</html>', {
+          status: 403
+        })) as typeof fetch,
+      warn
     );
-    const offline = createOgpFetcher('https://ogp.example/api/ogp', (async () => {
-      throw new Error('offline');
-    }) as typeof fetch);
-    expect(await failing('https://example.com')).toBeUndefined();
-    expect(await offline('https://example.com')).toBeUndefined();
+    const offline = createOgpFetcher(
+      'https://ogp.example/api/ogp',
+      (async () => {
+        throw new Error('offline');
+      }) as typeof fetch,
+      warn
+    );
+    const notJson = createOgpFetcher(
+      'https://ogp.example/api/ogp',
+      (async () => new Response('<html></html>')) as typeof fetch,
+      warn
+    );
+    expect(await failing('https://example.com/a')).toBeUndefined();
+    expect(await offline('https://example.com/b')).toBeUndefined();
+    expect(await notJson('https://example.com/c')).toBeUndefined();
+    expect(warnings).toEqual([
+      '[ogp] https://example.com/a: HTTP 403 <html>Just a moment...</html>',
+      '[ogp] https://example.com/b: offline',
+      '[ogp] https://example.com/c: not JSON <html></html>'
+    ]);
+  });
+
+  it('sends a user agent and asks for JSON', async () => {
+    let headers: Headers | undefined;
+    const fetcher = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      headers = new Headers(init?.headers);
+      return new Response(JSON.stringify({ title: 'T' }));
+    }) as typeof fetch;
+    await createOgpFetcher(
+      'https://ogp.example/api/ogp',
+      fetcher
+    )('https://example.com');
+    expect(headers?.get('user-agent')).toBe('webspaces-blog-build');
+    expect(headers?.get('accept')).toBe('application/json');
   });
 });

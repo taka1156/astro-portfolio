@@ -2,6 +2,7 @@
 import { MONO_KIT_URL, SITE_DESCRIPTION, SITE_TITLE } from '../constants';
 import { fetchVersion, withVersion } from 'shared/utils/assetVersion';
 import { pageTitle as toPageTitle } from 'shared/utils/pageTitle';
+import logo from 'shared/img/icon/utils/logo-no-title.png';
 
 interface Props {
   // ページの題名。title と og:title は「題名 | webspaces portfolio」になる（なければサイト名だけ）
@@ -12,9 +13,9 @@ interface Props {
 const { title, description = SITE_DESCRIPTION } = Astro.props;
 const pageTitle = toPageTitle(SITE_TITLE, title);
 
-// OGP 画像は public/ogp.png（128 x 128）。webspaces のロゴ（logo-no-title.png）をブログのトップの OGP と
-// 同じ renderIconImage で書き出した静的な画像。記事の OGP のデザインは使わない
-const OG_IMAGE = { path: '/ogp.png', width: 128, height: 128 } as const;
+// OGP 画像は webspaces のロゴ。ブログと同じ packages/shared の logo-no-title.png を読み込んで使う
+// （ポートフォリオに画像のコピーは置かない。Astro がビルド時に dist/_astro/ に書き出す）
+const OG_IMAGE = { path: logo.src, width: logo.width, height: logo.height };
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImageUrl = new URL(OG_IMAGE.path, Astro.site).href;
 

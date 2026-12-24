@@ -3,7 +3,6 @@ import markedAlert from 'marked-alert';
 import { markedDetails } from './markedDetails';
 import { markedFullWidthHeading } from './markedFullWidthHeading';
 import { markedLinkCard } from './markedLinkCard';
-import type { FetchOgp } from './ogp';
 import { highlight as defaultHighlight } from './shiki';
 
 export type TocItem = {
@@ -18,8 +17,9 @@ export type RenderedArticle = {
 };
 
 type Options = {
-  // URL だけの段落のカードに出す OGP を取る。渡さなければ URL だけのカード
-  fetchOgp?: FetchOgp;
+  // URL だけの段落のカードが閲覧時に OGP を読む MonoKit のサーバーのオリジン（mk-link-card の ogp-origin）。
+  // 渡さなければ URL だけのカード
+  ogpOrigin?: string;
   // コードを pre.shiki にする（テストで差し替えられるように）
   highlight?: (code: string, lang?: string) => Promise<string>;
   // h2・h3 の id の頭。1 ページに本文が複数ある（ポートフォリオの制作物）ときに id が重ならないようにする
@@ -48,7 +48,7 @@ const toPlainText = (html: string): string =>
 // 「##」の後が全角スペースの見出しに対応する
 export const renderArticle = async (
   md: string,
-  { fetchOgp, highlight = defaultHighlight, idPrefix = 'section-' }: Options = {}
+  { ogpOrigin, highlight = defaultHighlight, idPrefix = 'section-' }: Options = {}
 ): Promise<RenderedArticle> => {
   const toc: TocItem[] = [];
 
@@ -56,7 +56,7 @@ export const renderArticle = async (
     .use(markedFullWidthHeading())
     .use(markedAlert())
     .use(markedDetails())
-    .use(markedLinkCard(fetchOgp))
+    .use(markedLinkCard(ogpOrigin))
     .use({
       async: true,
       async walkTokens(token) {

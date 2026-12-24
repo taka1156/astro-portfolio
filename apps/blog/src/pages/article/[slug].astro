@@ -5,10 +5,7 @@ import ClassificationTag from '../../components/ClassificationTag.astro';
 import { getArticles } from '../../utils/blog';
 import { formatDate, toDateAttr } from '../../utils/date';
 import { renderArticle } from 'shared/utils/markdown';
-import { createOgpFetcher } from 'shared/utils/ogp';
-
-// リンクカードの OGP はビルドの間で同じ URL を 1 回だけ取りに行く
-const fetchOgp = createOgpFetcher();
+import { MONO_KIT_ORIGIN } from '../../constants';
 
 export const getStaticPaths = (async () => {
   const articles = await getArticles();
@@ -19,7 +16,7 @@ export const getStaticPaths = (async () => {
 }) satisfies GetStaticPaths;
 
 const { summary, content } = Astro.props.article;
-const { html, toc } = await renderArticle(content, { fetchOgp });
+const { html, toc } = await renderArticle(content, { ogpOrigin: MONO_KIT_ORIGIN });
 const updated = formatDate(summary.updated_at);
 ---
 

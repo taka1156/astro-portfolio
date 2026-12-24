@@ -1,12 +1,10 @@
 import type { MarkedExtension, Tokens } from 'marked';
-import type { FetchOgp, Ogp } from './ogp';
 
 // 前後が空行の URL だけの段落を mk-link-card にする（旧ブログの markedOGPEmbed と同じ見つけ方）。
-// OGP はビルド時に取りに行き、取れないときは URL だけのカードにする
+// OGP はビルド時には読まず、閲覧時に mk-link-card が読む
 interface LinkCardToken extends Tokens.Generic {
   type: 'linkCard';
   url: string;
-  ogp?: Ogp;
 }
 
 // 「(先頭 or 直前が空行) + URL + (直後が空行 or 末尾)」を要求する
@@ -28,30 +26,15 @@ const hostOf = (url: string): string => {
   }
 };
 
-// 大小は mk-link-card の layout="auto" が card-type と画像の大きさから決める。
-// og:image:width / height があれば img に付け、画像を読み込む前から大きさが決まるようにする
-export const renderLinkCard = (url: string, ogp: Ogp | undefined): string => {
-  const size =
-    ogp?.imageWidth && ogp.imageHeight
-      ? ` width="${ogp.imageWidth}" height="${ogp.imageHeight}"`
-      : '';
-  const image = ogp?.image
-    ? `<img slot="image" src="${escapeHtml(ogp.image)}"${size} alt="" loading="lazy">`
-    : '';
-  const cardType = ogp?.cardType ? ` card-type="${escapeHtml(ogp.cardType)}"` : '';
-  const description = ogp?.description
-    ? `<span slot="description">${escapeHtml(ogp.description)}</span>`
-    : '';
-  return `<mk-link-card layout="auto"${cardType} href="${escapeHtml(url)}">${image}${escapeHtml(ogp?.title ?? url)}${description}<span slot="url">${escapeHtml(hostOf(url))}</span></mk-link-card>\n`;
+// 題名・説明・画像は、ogpOrigin を渡すと MonoKit の mk-link-card が閲覧時に
+// <ogpOrigin>/api/ogp から読んで入れる（ogp-origin 属性）。ここで書くのは読めないときにも出る
+// URL とドメインだけ。大小は mk-link-card の layout="auto" が card-type と画像の大きさから決める
+export const renderLinkCard = (url: string, ogpOrigin?: string): string => {
+  const origin = ogpOrigin ? ` ogp-origin="${escapeHtml(ogpOrigin)}"` : '';
+  return `<mk-link-card layout="auto" href="${escapeHtml(url)}"${origin}>${escapeHtml(url)}<span slot="url">${escapeHtml(hostOf(url))}</span></mk-link-card>\n`;
 };
 
-export const markedLinkCard = (fetchOgp?: FetchOgp): MarkedExtension => ({
-  async: true,
-  async walkTokens(token) {
-    if (token.type !== 'linkCard' || !fetchOgp) return;
-    const t = token as LinkCardToken;
-    t.ogp = await fetchOgp(t.url);
-  },
+export const markedLinkCard = (ogpOrigin?: string): MarkedExtension => ({
   extensions: [
     {
       name: 'linkCard',
@@ -72,8 +55,8 @@ export const markedLinkCard = (fetchOgp?: FetchOgp): MarkedExtension => ({
         return token;
       },
       renderer(token) {
-        const { url, ogp } = token as LinkCardToken;
-        return renderLinkCard(url, ogp);
+        const { url } = token as LinkCardToken;
+        return renderLinkCard(url, ogpOrigin);
       }
     }
   ]

@@ -3,53 +3,37 @@ import { describe, expect, it } from 'vite-plus/test';
 import { markedLinkCard, renderLinkCard } from './markedLinkCard';
 
 describe('renderLinkCard', () => {
-  it('shows the OGP title, description, image and host, and leaves the size to layout="auto"', () => {
-    expect(
-      renderLinkCard('https://example.com/a', {
-        title: 'Title',
-        description: 'Desc',
-        image: 'https://example.com/i.png',
-        cardType: 'summary_large_image',
-        imageWidth: 1200,
-        imageHeight: 630
-      })
-    ).toBe(
-      '<mk-link-card layout="auto" card-type="summary_large_image" href="https://example.com/a"><img slot="image" src="https://example.com/i.png" width="1200" height="630" alt="" loading="lazy">Title<span slot="description">Desc</span><span slot="url">example.com</span></mk-link-card>\n'
+  it('writes the URL and host, and lets mk-link-card read the OGP from ogp-origin', () => {
+    expect(renderLinkCard('https://example.com/a', 'https://ogp.example')).toBe(
+      '<mk-link-card layout="auto" href="https://example.com/a" ogp-origin="https://ogp.example">https://example.com/a<span slot="url">example.com</span></mk-link-card>\n'
     );
   });
 
-  it('leaves out card-type and the image size when the page has none', () => {
-    expect(
-      renderLinkCard('https://example.com/a', {
-        title: 'T',
-        image: 'https://example.com/i.png'
-      })
-    ).toBe(
-      '<mk-link-card layout="auto" href="https://example.com/a"><img slot="image" src="https://example.com/i.png" alt="" loading="lazy">T<span slot="url">example.com</span></mk-link-card>\n'
-    );
-  });
-
-  it('shows the URL as the title when there is no OGP', () => {
-    expect(renderLinkCard('https://example.com/a', undefined)).toBe(
+  it('leaves out ogp-origin when no origin is given', () => {
+    expect(renderLinkCard('https://example.com/a')).toBe(
       '<mk-link-card layout="auto" href="https://example.com/a">https://example.com/a<span slot="url">example.com</span></mk-link-card>\n'
     );
   });
 
   it('escapes the values', () => {
-    const html = renderLinkCard('https://example.com/?q="x"', { title: '<b>' });
-    expect(html).toContain('href="https://example.com/?q=&quot;x&quot;"');
-    expect(html).toContain('&lt;b&gt;');
+    const html = renderLinkCard(
+      'https://example.com/?q="<x>"',
+      'https://o.example/"'
+    );
+    expect(html).toContain('href="https://example.com/?q=&quot;&lt;x&gt;&quot;"');
+    expect(html).toContain('ogp-origin="https://o.example/&quot;"');
+    expect(html).not.toContain('<x>');
   });
 });
 
 describe('markedLinkCard', () => {
-  const parse = (md: string, fetchOgp = async () => ({ title: 'OGP' })) =>
-    new Marked({ async: true }).use(markedLinkCard(fetchOgp)).parse(md);
+  const parse = (md: string) =>
+    new Marked({ async: true }).use(markedLinkCard('https://ogp.example')).parse(md);
 
-  it('turns a URL alone in a paragraph into a card with the fetched OGP', async () => {
+  it('turns a URL alone in a paragraph into a card that reads its OGP from ogp-origin', async () => {
     const html = await parse('intro\n\nhttps://example.com\n\noutro');
     expect(html).toContain(
-      '<mk-link-card layout="auto" href="https://example.com">OGP'
+      '<mk-link-card layout="auto" href="https://example.com" ogp-origin="https://ogp.example">https://example.com'
     );
     expect(html).toContain('<p>intro</p>');
   });

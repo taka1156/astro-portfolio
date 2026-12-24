@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "webspaces-blog",
+  "name": "blog",
   "compatibility_date": "2026-12-23",
   // 本番の workers.dev は使わない。プレビュー URL は残す
   "workers_dev": false,

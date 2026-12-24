@@ -1,110 +1,106 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { createOgpFetcher, parsePageMeta, toOgp } from './ogp';
+import { MONO_KIT_OGP_API, createOgpFetcher, toOgp } from './ogp';
 
-const page = (head: string) =>
-  `<!doctype html><html><head>${head}</head><body></body></html>`;
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/json' }
+  });
 
-describe('parsePageMeta', () => {
-  it('reads og, twitter and the image size', () => {
+describe('toOgp', () => {
+  it('takes the title, description, image and card type from the API response', () => {
     expect(
-      parsePageMeta(
-        page(`
-          <meta property="og:title" content="Example &amp; Co">
-          <meta property="og:description" content="desc">
-          <meta property="og:image" content="/ogp.png">
-          <meta property="og:image:width" content="1200">
-          <meta property="og:image:height" content="630">
-          <meta name="twitter:card" content="summary_large_image">`),
-        'https://example.com/a/'
-      )
+      toOgp({
+        title: ' Example & Co ',
+        description: 'desc',
+        image: 'https://example.com/ogp.png',
+        url: 'https://example.com/a/',
+        cardType: 'summary_large_image',
+        error: ''
+      })
     ).toEqual({
       title: 'Example & Co',
       description: 'desc',
       image: 'https://example.com/ogp.png',
-      cardType: 'summary_large_image',
-      imageWidth: 1200,
-      imageHeight: 630
+      cardType: 'summary_large_image'
     });
   });
 
-  it('falls back to twitter, the title tag and the description meta', () => {
+  it('drops an empty description and an image that is not http(s)', () => {
     expect(
-      parsePageMeta(
-        page(`<title>Page</title><meta name="description" content='d'>
-          <meta name="twitter:image" content="https://cdn.example/i.jpg">`),
-        'https://example.com/'
-      )
-    ).toMatchObject({
-      title: 'Page',
-      description: 'd',
-      image: 'https://cdn.example/i.jpg',
-      cardType: undefined,
-      imageWidth: undefined
-    });
-  });
-
-  it('uses the size only when both width and height are there', () => {
-    const meta = parsePageMeta(
-      page(
-        `<meta property="og:image" content="https://e.x/i.png"><meta property="og:image:width" content="600">`
-      ),
-      'https://e.x/'
-    );
-    expect(meta.imageWidth).toBeUndefined();
-    expect(meta.imageHeight).toBeUndefined();
-  });
-
-  it('drops an image that is not http(s) and ignores meta in the body', () => {
-    const meta = parsePageMeta(
-      `<head><meta property="og:image" content="javascript:alert(1)"></head><body><meta property="og:title" content="no"></body>`,
-      'https://e.x/'
-    );
-    expect(meta.image).toBeUndefined();
-    expect(meta.title).toBeUndefined();
-  });
-});
-
-describe('toOgp', () => {
-  it('trims the title and drops an empty description', () => {
-    expect(toOgp({ title: ' T ', description: ' ', cardType: 'summary' })).toEqual({
+      toOgp({
+        title: 'T',
+        description: ' ',
+        image: 'javascript:alert(1)',
+        cardType: ''
+      })
+    ).toEqual({
       title: 'T',
       description: undefined,
       image: undefined,
-      cardType: 'summary',
-      imageWidth: undefined,
-      imageHeight: undefined
+      cardType: undefined
     });
   });
 
-  it.each([{}, { title: '' }, { title: '  ' }])(
+  it.each([undefined, null, 'x', {}, { title: '' }, { title: '  ' }, { title: 1 }])(
     'returns undefined without a title (%j)',
-    (meta) => {
-      expect(toOgp(meta)).toBeUndefined();
+    (data) => {
+      expect(toOgp(data)).toBeUndefined();
     }
   );
 });
 
 describe('createOgpFetcher', () => {
-  it('reads the linked page once per URL', async () => {
+  it('asks the MonoKit API once per URL, passing the URL as a query parameter', async () => {
     const calls: string[] = [];
     const fetcher = (async (input: RequestInfo | URL) => {
       calls.push(input instanceof Request ? input.url : input.toString());
-      return new Response(page('<meta property="og:title" content="Example">'));
+      return json({ title: 'Example', cardType: 'summary' });
     }) as typeof fetch;
     const fetchOgp = createOgpFetcher({ fetcher });
 
-    expect(await fetchOgp('https://example.com/?a=1')).toMatchObject({
-      title: 'Example'
+    expect(await fetchOgp('https://example.com/?a=1&b=2')).toEqual({
+      title: 'Example',
+      description: undefined,
+      image: undefined,
+      cardType: 'summary'
     });
-    await fetchOgp('https://example.com/?a=1');
-    expect(calls).toEqual(['https://example.com/?a=1']);
+    await fetchOgp('https://example.com/?a=1&b=2');
+    expect(calls).toEqual([
+      `${MONO_KIT_OGP_API}?url=${encodeURIComponent('https://example.com/?a=1&b=2')}`
+    ]);
   });
 
-  it('returns undefined and says why when the page cannot be read', async () => {
+  it('uses another endpoint when given one', async () => {
+    const calls: string[] = [];
+    const fetchOgp = createOgpFetcher({
+      endpoint: 'https://ogp.example/api',
+      fetcher: (async (input: RequestInfo | URL) => {
+        calls.push(input instanceof Request ? input.url : input.toString());
+        return json({ title: 'T' });
+      }) as typeof fetch
+    });
+
+    await fetchOgp('https://a.example/');
+    expect(calls).toEqual([
+      `https://ogp.example/api?url=${encodeURIComponent('https://a.example/')}`
+    ]);
+  });
+
+  it('returns undefined and says why when the API cannot give the OGP', async () => {
     const warnings: string[] = [];
     const warn = (message: string) => warnings.push(message);
     const failing = createOgpFetcher({
-      fetcher: (async () => new Response('denied', { status: 403 })) as typeof fetch,
+      fetcher: (async () =>
+        json(
+          { status: 'error', message: 'failed to fetch metadata' },
+          502
+        )) as typeof fetch,
+      warn
+    });
+    const blocked = createOgpFetcher({
+      fetcher: (async () =>
+        new Response('<html>challenge</html>', { status: 403 })) as typeof fetch,
       warn
     });
     const offline = createOgpFetcher({
@@ -114,17 +110,19 @@ describe('createOgpFetcher', () => {
       warn
     });
     const untitled = createOgpFetcher({
-      fetcher: (async () => new Response(page(''))) as typeof fetch,
+      fetcher: (async () => json({ description: 'd' })) as typeof fetch,
       warn
     });
 
     expect(await failing('https://a.example')).toBeUndefined();
-    expect(await offline('https://b.example')).toBeUndefined();
-    expect(await untitled('https://c.example')).toBeUndefined();
+    expect(await blocked('https://b.example')).toBeUndefined();
+    expect(await offline('https://c.example')).toBeUndefined();
+    expect(await untitled('https://d.example')).toBeUndefined();
     expect(warnings).toEqual([
-      '[ogp] https://a.example: HTTP 403',
-      '[ogp] https://b.example: offline',
-      '[ogp] https://c.example: no title on the page'
+      '[ogp] https://a.example: HTTP 502 failed to fetch metadata',
+      '[ogp] https://b.example: HTTP 403',
+      '[ogp] https://c.example: offline',
+      '[ogp] https://d.example: no title in the API response'
     ]);
   });
 });

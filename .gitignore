@@ -8,6 +8,7 @@ dist/
 
 # R2 から同期するデータ（pnpm sync）
 apps/portfolio/public/portfolio/
+apps/blog/public/blog/
 
 # env
 .env

@@ -1,0 +1,163 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Layout from '../../layouts/Layout.astro';
+import ClassificationTag from '../../components/ClassificationTag.astro';
+import { OGP_API_URL } from '../../constants';
+import { getArticles } from '../../utils/blog';
+import { formatDate, toDateAttr } from '../../utils/date';
+import { renderArticle } from '../../utils/markdown';
+import { createOgpFetcher } from '../../utils/ogp';
+
+// リンクカードの OGP はビルドの間で同じ URL を 1 回だけ取りに行く
+const fetchOgp = createOgpFetcher(OGP_API_URL);
+
+export const getStaticPaths = (async () => {
+  const articles = await getArticles();
+  return articles.map((article) => ({
+    params: { slug: article.summary.slug },
+    props: { article }
+  }));
+}) satisfies GetStaticPaths;
+
+const { summary, content } = Astro.props.article;
+const { html, toc } = await renderArticle(content, { fetchOgp });
+const updated = formatDate(summary.updated_at);
+---
+
+<Layout
+  title={summary.title}
+  description={summary.description || undefined}
+  type="article"
+  current="/"
+>
+  <div class:list={['art', { 'has-toc': toc.length > 0 }]}>
+    <article>
+      <header class="art-head">
+        <div class="row">
+          <ClassificationTag kind="category" item={summary.category} />
+          <span class="meta">
+            作成{' '}
+            <time datetime={toDateAttr(summary.created_at)}>
+              {formatDate(summary.created_at)}
+            </time>
+            {updated && (
+              <>
+                ・ 更新{' '}
+                <time datetime={toDateAttr(summary.updated_at)}>{updated}</time>
+              </>
+            )}
+          </span>
+        </div>
+        <h1>{summary.title}</h1>
+        <div class="row">
+          {summary.tags.map((tag) => (
+            <ClassificationTag kind="tag" item={tag} />
+          ))}
+        </div>
+      </header>
+      <mk-prose set:html={html} />
+    </article>
+    {toc.length > 0 && (
+      <aside class="side">
+        <mk-toc label="目次" offset="96">
+          {toc.map((item) => (
+            <a href={`#${item.id}`} data-level={item.level === 3 ? '3' : undefined}>
+              {item.text}
+            </a>
+          ))}
+        </mk-toc>
+      </aside>
+    )}
+  </div>
+  {toc.length > 0 && (
+    <>
+      <div class="fab">
+        <mk-button class="toc-button">目次</mk-button>
+      </div>
+      <mk-dialog class="toc-sheet" placement="bottom" size="sm" close-label="閉じる">
+        <span slot="header">目次</span>
+        <mk-toc label="目次" offset="96">
+          {toc.map((item) => (
+            <a href={`#${item.id}`} data-level={item.level === 3 ? '3' : undefined}>
+              {item.text}
+            </a>
+          ))}
+        </mk-toc>
+      </mk-dialog>
+    </>
+  )}
+</Layout>
+
+<script>
+  // 狭い画面では目次を下からのシートで出し、見出しを選んだら閉じる
+  type Dialog = HTMLElement & { show: () => void; close: () => void };
+  const sheet = document.querySelector<Dialog>('.toc-sheet');
+  document
+    .querySelector('.toc-button')
+    ?.addEventListener('click', () => sheet?.show());
+  sheet?.addEventListener('click', (event) => {
+    if (event.target instanceof Element && event.target.closest('a')) sheet.close();
+  });
+</script>
+
+<style>
+  .art.has-toc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: var(--space-6) 40px;
+    align-items: start;
+  }
+
+  .art-head {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .art-head h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+    line-height: 1.3;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+  }
+
+  .meta {
+    font-size: var(--text-sm);
+    color: var(--fg-2);
+  }
+
+  .side {
+    position: sticky;
+    top: 88px;
+  }
+
+  .fab {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 4;
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .art.has-toc {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .side {
+      display: none;
+    }
+
+    .fab {
+      display: block;
+    }
+  }
+</style>

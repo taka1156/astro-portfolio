@@ -1,0 +1,54 @@
+---
+import type { Classification, ClassificationKind } from '../types/blog';
+import { classificationPath } from '../utils/paths';
+import CategoryIcon from './CategoryIcon.astro';
+import TagIcon from './TagIcon.astro';
+
+// カテゴリー・タグの一覧。行の頭にアイコン、下に記事の数を出す（リンク先の URL は出さない）
+interface Props {
+  kind: ClassificationKind;
+  items: (Classification & { count: number })[];
+}
+
+const { kind, items } = Astro.props;
+---
+
+<mk-feed class="classification-feed">
+  {items.map((item) => (
+    <mk-feed-item href={classificationPath(kind, item.name)}>
+      {kind === 'category' ? (
+        <CategoryIcon image={item.image} class="row-icon" />
+      ) : (
+        <TagIcon image={item.image} class="row-icon" />
+      )}
+      {item.name}
+      <span slot="date">記事 {item.count} 件</span>
+    </mk-feed-item>
+  ))}
+  <mk-empty slot="empty">
+    <span slot="title">
+      {kind === 'category' ? 'カテゴリー' : 'タグ'}がありません
+    </span>
+  </mk-empty>
+</mk-feed>
+
+<style>
+  /* 出どころ（source）は出さないので、その空きを詰める */
+  .classification-feed mk-feed-item::part(source) {
+    display: none;
+  }
+
+  /* 行の頭のアイコンは 28px */
+  .classification-feed :global(.row-icon) {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    margin: -4px 10px 0 0;
+    vertical-align: middle;
+  }
+
+  .classification-feed :global(.ti.row-icon) {
+    padding: 3px;
+    border-radius: 7px;
+  }
+</style>

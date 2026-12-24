@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ClassificationFeed from '../components/ClassificationFeed.astro';
+import { getArticles, getClassifications, withCounts } from '../utils/blog';
+
+const articles = (await getArticles()).map(({ summary }) => summary);
+const tags = withCounts(await getClassifications('tag'), articles, 'tag');
+---
+
+<Layout title="タグ 一覧" current="/tags/">
+  <div class="page-h">
+    <mk-heading variant="under">
+      <h1>Tag</h1>
+    </mk-heading>
+  </div>
+  <ClassificationFeed kind="tag" items={tags} />
+</Layout>

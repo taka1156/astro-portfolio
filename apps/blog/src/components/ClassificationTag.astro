@@ -1,0 +1,31 @@
+---
+import type { Classification, ClassificationKind } from '../types/blog';
+import { classificationPath } from '../utils/paths';
+import CategoryIcon from './CategoryIcon.astro';
+import TagIcon from './TagIcon.astro';
+
+// アイコン付きの、分類の記事一覧へのリンクのタグ。アイコンは a の外の slot="icon" に置き、タグ全体を 1 つのリンクにする
+interface Props {
+  kind: ClassificationKind;
+  item: Classification;
+  // mk-feed-item の slot="tags" に入れるとき
+  inFeed?: boolean;
+  current?: boolean;
+}
+
+const { kind, item, inFeed = false, current = false } = Astro.props;
+---
+
+<mk-tag slot={inFeed ? 'tags' : undefined}>
+  {kind === 'category' ? (
+    <CategoryIcon image={item.image} inTag />
+  ) : (
+    <TagIcon image={item.image} inTag />
+  )}
+  <a
+    href={classificationPath(kind, item.name)}
+    aria-current={current ? 'page' : undefined}
+  >
+    {item.name}
+  </a>
+</mk-tag>

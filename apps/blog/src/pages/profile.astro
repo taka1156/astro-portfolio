@@ -1,0 +1,117 @@
+---
+import Layout from '../layouts/Layout.astro';
+import {
+  GITHUB_CONTRIBUTION_IMG,
+  PORTFOLIO_URL,
+  PROFILE,
+  SNS_ICONS
+} from '../constants';
+---
+
+<Layout title="プロフィール" current="/profile/">
+  <div class="page-h">
+    <mk-heading variant="under">
+      <h1>Profile</h1>
+    </mk-heading>
+  </div>
+  <div class="stack">
+    <mk-panel>
+      <span slot="header">自己紹介</span>
+      <div class="intro">
+        <mk-avatar size="lg">
+          <img src={PROFILE.img} alt="プロフィール画像" />
+        </mk-avatar>
+        <mk-text>{PROFILE.introduce}</mk-text>
+      </div>
+    </mk-panel>
+    <mk-panel>
+      <span slot="header">GitHubの活動</span>
+      <img
+        class="contribution"
+        src={GITHUB_CONTRIBUTION_IMG.src}
+        alt={GITHUB_CONTRIBUTION_IMG.alt}
+        loading="lazy"
+      />
+    </mk-panel>
+    <mk-panel>
+      <span slot="header">SNSやGitHub等</span>
+      <div class="sns">
+        {SNS_ICONS.map((sns) => (
+          <mk-link
+            href={sns.link}
+            label={sns.name}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {sns.monochrome ? (
+              <span
+                slot="icon"
+                class="sns-icon sns-icon-mono"
+                style={`--icon: url("${sns.img}")`}
+                aria-hidden="true"
+              />
+            ) : (
+              <img slot="icon" class="sns-icon" src={sns.img} alt="" />
+            )}
+          </mk-link>
+        ))}
+      </div>
+    </mk-panel>
+    <mk-link-card href={PORTFOLIO_URL}>
+      制作物はポートフォリオへ
+      <span slot="description">
+        これまでに作ったものはポートフォリオのサイトにまとめています。
+      </span>
+      <span slot="url">{new URL(PORTFOLIO_URL).host}</span>
+    </mk-link-card>
+  </div>
+</Layout>
+
+<style>
+  .stack {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  /* mk-panel は既定で幅 340px までなので、本文の幅いっぱいに広げる */
+  .stack mk-panel::part(panel) {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .intro mk-text {
+    flex: 1 1 280px;
+  }
+
+  .contribution {
+    display: block;
+    width: 100%;
+  }
+
+  .sns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  /* mk-link の slot="icon" に入れるロゴは 24px 四方にそろえる */
+  .sns-icon {
+    display: block;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+
+  /* 単色のロゴは画像を型にして文字色で塗る */
+  .sns-icon-mono {
+    background-color: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+</style>

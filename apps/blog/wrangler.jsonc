@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "webspaces-blog",
+  "compatibility_date": "2026-12-23",
+  // 本番の workers.dev は使わない。プレビュー URL は残す
+  "workers_dev": false,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    // ない URL は dist/404.html を 404 で返す
+    "not_found_handling": "404-page"
+  }
+}

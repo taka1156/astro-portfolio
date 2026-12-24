@@ -1,0 +1,18 @@
+---
+// カテゴリーの画像（黒一色）をマスクにして、文字の色で描く（ダークでも見える）
+interface Props {
+  image: string;
+  class?: string;
+  // mk-tag の slot="icon" に入れるとき
+  inTag?: boolean;
+}
+
+const { image, class: className, inTag = false } = Astro.props;
+---
+
+<span
+  slot={inTag ? 'icon' : undefined}
+  class:list={['ci', className]}
+  style={`--i: url("${image}")`}
+  aria-hidden="true"
+></span>

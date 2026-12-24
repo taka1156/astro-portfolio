@@ -9,5 +9,7 @@
     "directory": "./dist",
     // ない URL は dist/404.html を 404 で返す
     "not_found_handling": "404-page"
-  }
+  },
+  // PR のブランチのプレビュー（npx wrangler preview）に要る。設定は本番と同じなので空
+  "previews": {}
 }

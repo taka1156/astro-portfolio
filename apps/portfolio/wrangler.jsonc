@@ -7,5 +7,7 @@
   "preview_urls": true,
   "assets": {
     "directory": "./dist"
-  }
+  },
+  // PR のブランチのプレビュー（npx wrangler preview）に要る。設定は本番と同じなので空
+  "previews": {}
 }

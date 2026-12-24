@@ -39,7 +39,7 @@ taka1156 のサイトをまとめたモノレポ（pnpm workspaces）。
 | `pnpm sync`       | R2 の cms バケットから `public/blog/` に記事の JSON とタグ・カテゴリーの画像を同期する |
 | `pnpm dev`        | 開発サーバー                                                                           |
 | `pnpm build`      | `dist/` に書き出す                                                                     |
-| `pnpm run deploy` | `dist/` を Workers（`webspaces-blog`）にデプロイする                                   |
+| `pnpm run deploy` | `dist/` を Workers（`blog`）にデプロイする                                             |
 
 - 記事は taka1156/brite が書き出した `blog/contents/all.json`・`category.json`・`tag.json` を読む。同期していなくてもビルドでき、そのときは記事が空で表示される
 - 本文の Markdown は marked（GFM）に marked-alert・`:::details`・URL だけの段落のリンクカード（mk-link-card）を足して HTML にし、Shiki（MonoKit の `--code-*` 変数のテーマ）でコードに色を付けて、mk-prose に入れる

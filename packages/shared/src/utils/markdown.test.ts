@@ -60,10 +60,10 @@ describe('renderArticle', () => {
   it('turns a URL alone in a paragraph into a link card', async () => {
     const { html } = await renderArticle('https://example.com', {
       highlight,
-      fetchOgp: async () => ({ title: 'Example' })
+      ogpOrigin: 'https://ogp.example'
     });
     expect(html).toContain(
-      '<mk-link-card layout="auto" href="https://example.com">Example'
+      '<mk-link-card layout="auto" href="https://example.com" ogp-origin="https://ogp.example">https://example.com'
     );
   });
 

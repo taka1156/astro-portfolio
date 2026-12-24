@@ -1,18 +1,17 @@
 ---
 import { getArticles } from '../utils/portfolio';
 import { renderArticle } from 'shared/utils/markdown';
-import { createOgpFetcher } from 'shared/utils/ogp';
+import { MONO_KIT_ORIGIN } from '../constants';
 
 // 本文はブログと同じ変換（shared の renderArticle）で先に HTML にしておく。
-// リンクカードの OGP はビルドの間で同じ URL を 1 回だけ読む。
+// リンクカードの OGP は閲覧時に mk-link-card が MonoKit のサーバーから読む（ogp-origin）。
 // 制作物ごとのダイアログが 1 ページに並ぶので、見出しの id は制作物の slug を頭に付けて重ならないようにする
-const fetchOgp = createOgpFetcher();
 const works = await Promise.all(
   (await getArticles()).map(async (work) => ({
     ...work,
     html: (
       await renderArticle(work.content, {
-        fetchOgp,
+        ogpOrigin: MONO_KIT_ORIGIN,
         idPrefix: `${work.summary.slug}-section-`
       })
     ).html

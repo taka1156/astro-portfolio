@@ -35,22 +35,30 @@ import { EXAMS, GITHUB_CONTRIBUTION_IMG, PROFILE, SNS_ICONS } from '../constants
     </mk-panel>
     <mk-panel>
       <span slot="header">SNSやGitHub等</span>
-      <mk-nav>
+      <div class="sns">
         {SNS_ICONS.map((sns) => (
-          <a href={sns.link} target="_blank" rel="noopener noreferrer">
+          <mk-link href={sns.link} target="_blank" rel="noopener noreferrer">
             {sns.monochrome ? (
               <span
+                slot="icon"
                 class="sns-icon sns-icon-mono"
                 style={`--icon: url("${sns.img}")`}
                 aria-hidden="true"
               />
             ) : (
-              <img class="sns-icon" src={sns.img} alt="" width="32" height="32" />
+              <img
+                slot="icon"
+                class="sns-icon"
+                src={sns.img}
+                alt=""
+                width="32"
+                height="32"
+              />
             )}
             {sns.name}
-          </a>
+          </mk-link>
         ))}
-      </mk-nav>
+      </div>
     </mk-panel>
   </div>
 </section>
@@ -86,8 +94,22 @@ import { EXAMS, GITHUB_CONTRIBUTION_IMG, PROFILE, SNS_ICONS } from '../constants
     gap: var(--space-3);
   }
 
-  /* ロゴはブログと同じ 32px にそろえる */
+  /* 外部サービスへのリンクなので mk-link（ロゴ＋名前）で並べる。mk-nav のような枠を持たないので、パネルの中で枠が二重にならない */
+  .sns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  .sns mk-link::part(link) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  /* ロゴは 32px にそろえる */
   .sns-icon {
+    display: block;
     width: 32px;
     height: 32px;
     object-fit: contain;
@@ -95,7 +117,6 @@ import { EXAMS, GITHUB_CONTRIBUTION_IMG, PROFILE, SNS_ICONS } from '../constants
 
   /* 単色のロゴは画像を型にして文字色で塗る（webspaces の BaseIcon と同じ方法） */
   .sns-icon-mono {
-    display: inline-block;
     background-color: currentColor;
     mask: var(--icon) center / contain no-repeat;
   }

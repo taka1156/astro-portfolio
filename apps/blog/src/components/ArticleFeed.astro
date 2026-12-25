@@ -12,7 +12,7 @@ interface Props {
 const { articles } = Astro.props;
 ---
 
-<mk-feed>
+<mk-feed class="article-feed">
   {articles.map((article) => (
     <mk-feed-item href={articlePath(article.slug)}>
       {article.title}
@@ -33,12 +33,37 @@ const { articles } = Astro.props;
           </>
         )}
       </span>
-      {article.tags.map((tag) => (
-        <ClassificationTag kind="tag" item={tag} inFeed />
-      ))}
+      {article.tags.length > 0 && (
+        <span slot="tags" class="tags">
+          {article.tags.map((tag) => (
+            <ClassificationTag kind="tag" item={tag} />
+          ))}
+        </span>
+      )}
     </mk-feed-item>
   ))}
   <mk-empty slot="empty">
     <span slot="title">記事がありません</span>
   </mk-empty>
 </mk-feed>
+
+<style>
+  /* mk-feed-item の meta は既定で カテゴリー・日付・タグ を 1 行に折り返して並べるので、
+     縦に積んで 1 項目 1 行にし、カテゴリー（source）を最後に回す */
+  .article-feed mk-feed-item::part(meta) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .article-feed mk-feed-item::part(source) {
+    order: 1;
+  }
+
+  /* タグはまとめて 1 行に並べる（入りきらなければ折り返す）。間隔は mk-feed-item の meta と同じ */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+  }
+</style>

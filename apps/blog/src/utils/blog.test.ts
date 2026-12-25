@@ -9,8 +9,7 @@ import {
   getArticles,
   getClassifications,
   toArticles,
-  toClassifications,
-  withCounts
+  toClassifications
 } from './blog';
 
 const summary = (
@@ -103,19 +102,6 @@ describe('filterArticles', () => {
 
   it('returns nothing for a name no article uses', () => {
     expect(filterArticles(articles, 'tag', 'rust')).toEqual([]);
-  });
-});
-
-describe('withCounts', () => {
-  it('adds the number of articles and drops classifications with none', () => {
-    const articles = [summary('a', '2026-01-01', 'tool', ['go'])];
-    const tags = [
-      { name: 'go', image: '/go.svg', posts: [] },
-      { name: 'vue', image: '/vue.svg', posts: [] }
-    ];
-    expect(withCounts(tags, articles, 'tag')).toEqual([
-      { name: 'go', image: '/go.svg', posts: [], count: 1 }
-    ]);
   });
 });
 

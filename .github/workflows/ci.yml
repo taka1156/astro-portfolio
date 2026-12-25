@@ -1,0 +1,26 @@
+name: CI
+
+# フォーマット・lint・型チェック（pnpm check）、ユニットテスト（pnpm test）、書き出し（pnpm build）を回す
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # pnpm の版は package.json の packageManager から取る
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # 型チェックは Astro が書き出し時に作る .astro/types.d.ts を読むので、先に書き出す
+      - run: pnpm build
+      - run: pnpm check
+      - run: pnpm test

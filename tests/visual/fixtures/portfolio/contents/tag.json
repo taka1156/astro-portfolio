@@ -1,0 +1,112 @@
+[
+  {
+    "name": "go",
+    "image": "/portfolio/images/tag/go.png",
+    "posts": [
+      {
+        "slug": "work-a",
+        "title": "制作物A",
+        "thumbnail": "/portfolio/images/work-a.svg",
+        "description": "制作物Aの説明です。",
+        "category": {
+          "name": "tool",
+          "image": "",
+          "posts": []
+        },
+        "tags": [
+          {
+            "name": "go",
+            "image": "/portfolio/images/tag/go.png"
+          },
+          {
+            "name": "docker",
+            "image": "/portfolio/images/tag/docker.png"
+          }
+        ],
+        "created_at": "2026-12-01T10:00:00+09:00",
+        "updated_at": ""
+      }
+    ]
+  },
+  {
+    "name": "docker",
+    "image": "/portfolio/images/tag/docker.png",
+    "posts": [
+      {
+        "slug": "work-a",
+        "title": "制作物A",
+        "thumbnail": "/portfolio/images/work-a.svg",
+        "description": "制作物Aの説明です。",
+        "category": {
+          "name": "tool",
+          "image": "",
+          "posts": []
+        },
+        "tags": [
+          {
+            "name": "go",
+            "image": "/portfolio/images/tag/go.png"
+          },
+          {
+            "name": "docker",
+            "image": "/portfolio/images/tag/docker.png"
+          }
+        ],
+        "created_at": "2026-12-01T10:00:00+09:00",
+        "updated_at": ""
+      },
+      {
+        "slug": "work-b",
+        "title": "制作物B",
+        "thumbnail": "/portfolio/images/work-b.png",
+        "description": "制作物Bの説明です。説明が2行以上になるときの見た目も確かめます。",
+        "category": {
+          "name": "tool",
+          "image": "",
+          "posts": []
+        },
+        "tags": [
+          {
+            "name": "react",
+            "image": "/portfolio/images/tag/react.svg"
+          },
+          {
+            "name": "docker",
+            "image": "/portfolio/images/tag/docker.png"
+          }
+        ],
+        "created_at": "2026-11-01T10:00:00+09:00",
+        "updated_at": ""
+      }
+    ]
+  },
+  {
+    "name": "react",
+    "image": "/portfolio/images/tag/react.svg",
+    "posts": [
+      {
+        "slug": "work-b",
+        "title": "制作物B",
+        "thumbnail": "/portfolio/images/work-b.png",
+        "description": "制作物Bの説明です。説明が2行以上になるときの見た目も確かめます。",
+        "category": {
+          "name": "tool",
+          "image": "",
+          "posts": []
+        },
+        "tags": [
+          {
+            "name": "react",
+            "image": "/portfolio/images/tag/react.svg"
+          },
+          {
+            "name": "docker",
+            "image": "/portfolio/images/tag/docker.png"
+          }
+        ],
+        "created_at": "2026-11-01T10:00:00+09:00",
+        "updated_at": ""
+      }
+    ]
+  }
+]

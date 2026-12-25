@@ -1,0 +1,81 @@
+[
+  {
+    "name": "backend",
+    "image": "/blog/images/category/backend.svg",
+    "posts": [
+      {
+        "slug": "sample-go",
+        "title": "Goのサンプル記事",
+        "description": "Goの記事の説明",
+        "thumbnail": "",
+        "category": {
+          "name": "backend",
+          "image": "/blog/images/category/backend.svg"
+        },
+        "tags": [
+          {
+            "name": "go",
+            "image": "/blog/images/tag/go.png"
+          },
+          {
+            "name": "docker",
+            "image": "/blog/images/tag/docker.png"
+          }
+        ],
+        "created_at": "2026-12-20T10:00:00+09:00",
+        "updated_at": "2026-12-22T10:00:00+09:00"
+      },
+      {
+        "slug": "sample-docker",
+        "title": "Dockerのサンプル記事",
+        "description": "",
+        "thumbnail": "",
+        "category": {
+          "name": "backend",
+          "image": "/blog/images/category/backend.svg"
+        },
+        "tags": [
+          {
+            "name": "docker",
+            "image": "/blog/images/tag/docker.png"
+          }
+        ],
+        "created_at": "2026-10-01T10:00:00+09:00",
+        "updated_at": ""
+      }
+    ]
+  },
+  {
+    "name": "frontend",
+    "image": "/blog/images/category/frontend.svg",
+    "posts": [
+      {
+        "slug": "sample-react",
+        "title": "Reactのサンプル記事（題名が長いときに折り返すかを確かめるための長めの題名）",
+        "description": "Reactの記事の説明",
+        "thumbnail": "",
+        "category": {
+          "name": "frontend",
+          "image": "/blog/images/category/frontend.svg"
+        },
+        "tags": [
+          {
+            "name": "react",
+            "image": "/blog/images/tag/react.svg"
+          },
+          {
+            "name": "vitejs",
+            "image": "/blog/images/tag/vitejs.svg"
+          }
+        ],
+        "created_at": "2026-11-10T10:00:00+09:00",
+        "updated_at": ""
+      }
+    ]
+  },
+  {
+    "name": "tool",
+    "image": "/blog/images/category/tool.svg",
+    "posts": []
+  }
+]

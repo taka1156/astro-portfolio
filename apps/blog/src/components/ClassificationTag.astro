@@ -8,15 +8,13 @@ import TagIcon from './TagIcon.astro';
 interface Props {
   kind: ClassificationKind;
   item: Classification;
-  // mk-feed-item の slot="tags" に入れるとき
-  inFeed?: boolean;
   current?: boolean;
 }
 
-const { kind, item, inFeed = false, current = false } = Astro.props;
+const { kind, item, current = false } = Astro.props;
 ---
 
-<mk-tag slot={inFeed ? 'tags' : undefined}>
+<mk-tag>
   {kind === 'category' ? (
     <CategoryIcon image={item.image} inTag />
   ) : (

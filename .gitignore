@@ -18,3 +18,7 @@ apps/blog/public/blog/
 # misc
 .DS_Store
 *.log
+
+# Playwright（pnpm test:visual）
+test-results/
+playwright-report/

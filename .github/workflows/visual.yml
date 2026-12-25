@@ -1,0 +1,42 @@
+name: Visual snapshots
+
+# ブログとポートフォリオのページを PC・SP、ライト・ダークで Playwright でスクリーンショットし、基準画像との差分を見る
+# 基準画像がないページは撮った画像を基準にして失敗し、撮った画像を artifact（visual-baselines）に出す
+# 手動実行で update を true にすると、基準画像を作り直して artifact（visual-baselines）に出す
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update:
+        description: Regenerate baseline screenshots
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    # @playwright/test と同じバージョンの公式イメージ（フォントと描画を揃える）
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    steps:
+      - uses: actions/checkout@v7
+      # pnpm の版は package.json の packageManager から取る
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:visual ${{ inputs.update && '--update-snapshots' || '' }}
+        env:
+          HOME: /root
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report
+      - if: failure() || inputs.update
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-baselines
+          path: tests/visual/__screenshots__

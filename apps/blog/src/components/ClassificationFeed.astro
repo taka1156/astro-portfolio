@@ -1,9 +1,10 @@
 ---
 import type { Classification, ClassificationKind } from '../types/blog';
-import ClassificationTag from './ClassificationTag.astro';
+import { classificationPath } from '../utils/paths';
+import CategoryIcon from './CategoryIcon.astro';
+import TagIcon from './TagIcon.astro';
 
-// カテゴリー・タグの一覧。記事一覧や記事のページと同じアイコン付きのタグ（ClassificationTag）を並べ、
-// それぞれその分類の記事一覧へのリンクにする
+// カテゴリー・タグの一覧。1 行に 1 つ、頭にアイコンを付けて名前を出す（リンク先の URL は出さない）
 interface Props {
   kind: ClassificationKind;
   items: Classification[];
@@ -12,26 +13,41 @@ interface Props {
 const { kind, items } = Astro.props;
 ---
 
-{items.length > 0 ? (
-  <div class="classification-list">
-    {items.map((item) => (
-      <ClassificationTag kind={kind} item={item} />
-    ))}
-  </div>
-) : (
-  <mk-empty>
+<mk-feed class="classification-feed">
+  {items.map((item) => (
+    <mk-feed-item href={classificationPath(kind, item.name)}>
+      {kind === 'category' ? (
+        <CategoryIcon image={item.image} class="row-icon" />
+      ) : (
+        <TagIcon image={item.image} class="row-icon" />
+      )}
+      {item.name}
+    </mk-feed-item>
+  ))}
+  <mk-empty slot="empty">
     <span slot="title">
       {kind === 'category' ? 'カテゴリー' : 'タグ'}がありません
     </span>
   </mk-empty>
-)}
+</mk-feed>
 
 <style>
-  /* タグを横に並べて折り返す */
-  .classification-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: center;
+  /* 名前の下の行（出どころ・日付・タグ）は使わないので、その空きを詰める */
+  .classification-feed mk-feed-item::part(meta) {
+    display: none;
+  }
+
+  /* 行の頭のアイコンは 28px */
+  .classification-feed :global(.row-icon) {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    margin: -4px 10px 0 0;
+    vertical-align: middle;
+  }
+
+  .classification-feed :global(.ti.row-icon) {
+    padding: 3px;
+    border-radius: 7px;
   }
 </style>

@@ -13,9 +13,11 @@ const pages = [
   { name: 'portfolio-top', url: `${PORTFOLIO}/` }
 ];
 
-// 1200 x 630 の灰色の画像（リンクカードの OGP 画像の代わり）
-const OGP_IMAGE =
-  "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'><rect width='1200' height='630' fill='%23888'/></svg>";
+// リンクカードの OGP 画像の代わり（1200 x 630 の灰色の画像）。mk-link-card は http・https の画像しか使わないので、
+// この URL を返す
+const OGP_IMAGE_URL = 'https://example.com/visual-test-ogp.svg';
+const OGP_IMAGE_SVG =
+  "<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='630'><rect width='1200' height='630' fill='#888'/></svg>";
 
 // GitHub の草（日ごとに変わる）の代わり
 const CHART_SVG =
@@ -29,11 +31,14 @@ for (const theme of ['light', 'dark'] as const) {
           json: {
             title: 'Example Domain',
             description: 'リンクカードの説明のサンプル',
-            image: OGP_IMAGE,
+            image: OGP_IMAGE_URL,
             url: 'https://example.com/',
             cardType: 'summary_large_image'
           }
         })
+      );
+      await page.route(OGP_IMAGE_URL, (route) =>
+        route.fulfill({ contentType: 'image/svg+xml', body: OGP_IMAGE_SVG })
       );
       await page.route('https://ghchart.rshah.org/**', (route) =>
         route.fulfill({ contentType: 'image/svg+xml', body: CHART_SVG })

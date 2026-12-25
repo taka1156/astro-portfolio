@@ -1,14 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ClassificationFeed from '../components/ClassificationFeed.astro';
-import { getArticles, getClassifications, withCounts } from '../utils/blog';
+import { getClassifications } from '../utils/blog';
 
-const articles = (await getArticles()).map(({ summary }) => summary);
-const categories = withCounts(
-  await getClassifications('category'),
-  articles,
-  'category'
-);
+const categories = await getClassifications('category');
 ---
 
 <Layout

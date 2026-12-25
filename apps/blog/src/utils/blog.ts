@@ -55,19 +55,6 @@ export const filterArticles = (
       : (article.tags ?? []).some((tag) => tag.name === name)
   );
 
-// 分類ごとの記事の数を付ける。記事が 1 件もない分類は一覧に出さない
-export const withCounts = (
-  items: ClassificationWithPosts[],
-  articles: ArticleSummary[],
-  kind: ClassificationKind
-): (ClassificationWithPosts & { count: number })[] =>
-  items
-    .map((item) => ({
-      ...item,
-      count: filterArticles(articles, kind, item.name).length
-    }))
-    .filter((item) => item.count > 0);
-
 export const getArticles = async (dir = CONTENTS_DIR): Promise<ArticleElement[]> =>
   toArticles(await readJson(join(dir, 'all.json')));
 

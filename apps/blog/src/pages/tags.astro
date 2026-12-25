@@ -1,10 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ClassificationFeed from '../components/ClassificationFeed.astro';
-import { getArticles, getClassifications, withCounts } from '../utils/blog';
+import { getClassifications } from '../utils/blog';
 
-const articles = (await getArticles()).map(({ summary }) => summary);
-const tags = withCounts(await getClassifications('tag'), articles, 'tag');
+const tags = await getClassifications('tag');
 ---
 
 <Layout title="タグ 一覧" current="/tags/" ogImage={{ segments: ['tags'] }}>

@@ -14,7 +14,7 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   visual:
@@ -40,3 +40,13 @@ jobs:
         with:
           name: visual-baselines
           path: tests/visual/__screenshots__
+      # TEMP: 最初の基準画像をブランチに入れるための一時的な手順（PR の前に消す）
+      - if: always() && github.event_name == 'push' && github.ref == 'refs/heads/ci/visual-snapshots'
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git add tests/visual/__screenshots__
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'test: add visual baselines'
+          git push

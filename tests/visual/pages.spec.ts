@@ -10,6 +10,8 @@ const PORTFOLIO = 'http://localhost:4322';
 const pages = [
   { name: 'blog-top', url: `${BLOG}/` },
   { name: 'blog-article', url: `${BLOG}/article/sample-go/` },
+  { name: 'blog-categories', url: `${BLOG}/categories/` },
+  { name: 'blog-tags', url: `${BLOG}/tags/` },
   { name: 'portfolio-top', url: `${PORTFOLIO}/` }
 ];
 
